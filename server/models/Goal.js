@@ -15,7 +15,7 @@ const goalSchema = new mongoose.Schema(
     description: { type: String },
     category: {
       type: String,
-      enum: ['Coding', 'Projects', 'Certificates', 'Skills', 'Career', 'Health', 'Learning', 'DSA', 'Other'],
+      enum: ['Coding', 'Projects', 'Certificates', 'Skills', 'Career', 'Health', 'Learning', 'DSA', 'School', 'Study', 'Other'],
       default: 'Coding',
     },
     priority: {

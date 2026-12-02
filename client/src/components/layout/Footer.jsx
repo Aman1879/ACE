@@ -2,10 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import BrandLogo from '../common/BrandLogo';
 
 export default function Footer() {
   const { isAuthenticated } = useAuth();
+  const { openLogin, openRegister } = useAuthModal();
 
   return (
     <footer id="about" className="bg-[#110F0D] text-[#F7F4EE] pt-16 pb-12 border-t border-white/10">
@@ -52,19 +54,37 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm text-[#A59D93]">
               <li><a href="#portfolio" className="hover:text-[#57C76F] transition-colors">Public Portfolio Preview</a></li>
               <li>
-                <Link to={isAuthenticated ? '/dashboard' : '/register'} className="hover:text-[#57C76F] transition-colors">
-                  {isAuthenticated ? 'Student Dashboard' : 'Create Student Account'}
-                </Link>
+                {isAuthenticated ? (
+                  <Link to="/dashboard" className="hover:text-[#57C76F] transition-colors">
+                    Student Dashboard
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => openRegister()} className="hover:text-[#57C76F] transition-colors cursor-pointer">
+                    Create Student Account
+                  </button>
+                )}
               </li>
               <li>
-                <Link to={isAuthenticated ? '/dashboard/coding' : '/login'} className="hover:text-[#57C76F] transition-colors">
-                  {isAuthenticated ? 'Live Coding Sync' : 'Student Sign In'}
-                </Link>
+                {isAuthenticated ? (
+                  <Link to="/dashboard/coding" className="hover:text-[#57C76F] transition-colors">
+                    Live Coding Sync
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => openLogin()} className="hover:text-[#57C76F] transition-colors cursor-pointer">
+                    Student Sign In
+                  </button>
+                )}
               </li>
               <li>
-                <Link to={isAuthenticated ? '/dashboard/store' : '/register'} className="hover:text-[#57C76F] transition-colors">
-                  Redeem ACE Coin Store
-                </Link>
+                {isAuthenticated ? (
+                  <Link to="/dashboard/store" className="hover:text-[#57C76F] transition-colors">
+                    Redeem ACE Coin Store
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => openRegister()} className="hover:text-[#57C76F] transition-colors cursor-pointer">
+                    Redeem ACE Coin Store
+                  </button>
+                )}
               </li>
               <li><a href="#hero" className="hover:text-[#57C76F] transition-colors">Back to Top</a></li>
             </ul>
@@ -78,14 +98,14 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm text-[#A59D93]">
               <li><a href="#virtual-id" className="hover:text-[#FFA116] transition-colors">Official Virtual ACE ID</a></li>
               <li>
-                <Link to="/register" className="hover:text-[#FFA116] transition-colors">
+                <button type="button" onClick={() => (isAuthenticated ? null : openRegister())} className="hover:text-[#FFA116] transition-colors cursor-pointer">
                   College &amp; Engineering Pass
-                </Link>
+                </button>
               </li>
               <li>
-                <Link to="/register" className="hover:text-[#FFA116] transition-colors">
+                <button type="button" onClick={() => (isAuthenticated ? null : openRegister())} className="hover:text-[#FFA116] transition-colors cursor-pointer">
                   School Foundation Track
-                </Link>
+                </button>
               </li>
               <li><a href="#portfolio" className="hover:text-[#FFA116] transition-colors">Live Portfolio Builder</a></li>
             </ul>

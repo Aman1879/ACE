@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { getStreak } from '../../services/streakService';
 import { getBadges, getTransactions } from '../../services/gamificationService';
 import ProgressBar from '../../components/common/ProgressBar';
+import { HexBadgeMedallion } from '../../components/common/HexBadgeShowcase';
 import {
   FadeIn,
   StaggerGrid,
@@ -182,24 +183,25 @@ export default function StreakPage() {
         </div>
 
         <StaggerGrid stagger={0.04} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {badges.map((b) => (
+          {badges.map((b, idx) => (
             <StaggerItem key={b._id}>
               <motion.div
                 whileHover={b.isUnlocked ? { y: -3 } : {}}
-                className={`h-full p-4 rounded-2xl border text-center transition-all ${
+                className={`h-full p-4 rounded-2xl border text-center transition-all flex flex-col items-center ${
                   b.isUnlocked
-                    ? 'bg-gradient-to-br from-[#F3FBF3] to-white border-[#57C76F]/40 shadow-sm'
-                    : 'bg-gray-50/70 border-gray-200 opacity-55'
+                    ? 'bg-gradient-to-br from-[#FAF7F2] to-white border-[#E6DFD3] shadow-sm'
+                    : 'bg-gray-50/70 border-gray-200 opacity-60'
                 }`}
               >
-                <div
-                  className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-3 ${
-                    b.isUnlocked ? 'bg-white shadow-sm border border-[#D4F0DA]' : 'bg-gray-200 grayscale'
-                  }`}
-                >
-                  {b.isUnlocked ? b.icon || '🏆' : <Lock className="w-5 h-5 text-gray-500" />}
+                <div className="mb-2">
+                  <HexBadgeMedallion
+                    badge={b}
+                    size="sm"
+                    locked={!b.isUnlocked}
+                    index={idx}
+                  />
                 </div>
-                <h4 className="text-xs font-extrabold text-[#1C1814] truncate">{b.name}</h4>
+                <h4 className="text-xs font-extrabold text-[#1C1814] truncate max-w-full">{b.name}</h4>
                 <p className="text-[10px] text-[#6B7280] line-clamp-2 mt-1">{b.description}</p>
                 {b.isUnlocked && b.earnedAt && (
                   <span className="text-[9px] font-mono font-bold text-[#57C76F] block mt-2">

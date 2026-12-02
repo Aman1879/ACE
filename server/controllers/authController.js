@@ -49,6 +49,7 @@ const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
       streak:                  user.streak || 1,
       profileCompleted:        user.profileCompleted,
       profileCompletionPercent:user.profileCompletionPercent,
+      subscription:            user.subscription || { plan: 'free', status: 'inactive' },
     },
   });
 };

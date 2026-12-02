@@ -3,8 +3,12 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight, Terminal, UserCheck, Award, FileCode, Share2 } from 'lucide-react';
 import { FadeIn, LeetCodeRing } from '../../components/common/MotionPrimitives';
+import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 
 export default function CodingCareerSection() {
+  const { isAuthenticated } = useAuth();
+  const { openRegister } = useAuthModal();
   const steps = [
     { num: '01', icon: UserCheck, title: 'Create Student Identity', desc: 'Register with campus details and sign in to activate Day 1 streak and Genesis XP.' },
     { num: '02', icon: Terminal, title: 'Connect Real Platforms', desc: 'Link LeetCode, GitHub & Codeforces handles for live verified progress.' },
@@ -52,13 +56,24 @@ export default function CodingCareerSection() {
             </div>
 
             <div className="pt-2">
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 text-xs font-bold text-[#FF6B00] hover:underline"
-              >
-                <span>Start tracking your coding progress</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard/coding"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-[#FF6B00] hover:underline"
+                >
+                  <span>Start tracking your coding progress</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openRegister()}
+                  className="inline-flex items-center gap-2 text-xs font-bold text-[#FF6B00] hover:underline cursor-pointer"
+                >
+                  <span>Start tracking your coding progress</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </FadeIn>
 

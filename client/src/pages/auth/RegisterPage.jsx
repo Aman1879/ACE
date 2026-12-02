@@ -285,8 +285,8 @@ export default function RegisterPage() {
       setStep(1);
       return;
     }
-    if (isSchool && !['6', '7', '8', '9', '10'].includes(String(formData.grade))) {
-      setError('Please select your grade/class (6 to 10).');
+    if (isSchool && !Array.from({ length: 12 }, (_, i) => String(i + 1)).includes(String(formData.grade))) {
+      setError('Please select your class (1 to 12).');
       return;
     }
     if (!isSchool && !String(formData.graduationYear || '').trim()) {

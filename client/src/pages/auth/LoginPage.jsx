@@ -57,9 +57,21 @@ export default function LoginPage() {
 
     try {
       setLoading(true);
-      await login(formData.email, formData.password);
+      const loggedUser = await login(formData.email, formData.password);
+      const isSchoolUser = String(
+        loggedUser?.studentType || loggedUser?.profile?.studentType || ''
+      )
+        .toLowerCase()
+        .includes('school');
+      const landingTarget = location.state?.from?.pathname
+        ? location.state.from.pathname
+        : isSchoolUser
+        ? '/dashboard/school-practice?mode=problems'
+        : isJustRegistered
+        ? '/onboarding'
+        : '/dashboard';
       toast.success('Welcome back to ACE!');
-      navigate(from, { replace: true });
+      navigate(landingTarget, { replace: true });
     } catch (err) {
       const msg = err.response?.data?.message || 'Invalid email or password.';
       setError(msg);

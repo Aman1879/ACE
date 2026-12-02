@@ -1,6 +1,8 @@
 const StoreProduct = require('../models/StoreProduct');
 const StoreOrder = require('../models/StoreOrder');
 const User = require('../models/User');
+const Badge = require('../models/Badge');
+const UserBadge = require('../models/UserBadge');
 const TokenTransaction = require('../models/TokenTransaction');
 const { createNotification } = require('../utils/notificationService');
 const { successResponse, errorResponse, paginatedResponse } = require('../utils/apiResponse');
@@ -73,6 +75,58 @@ exports.redeemProduct = async (req, res, next) => {
     const balanceAfter = balanceBefore - product.tokenPrice;
 
     user.tokenBalance = balanceAfter;
+
+    const isInstantDigital = ['Digital', 'Premium', 'Badge', 'Theme'].includes(product.category);
+    let digitalDetailNote = isInstantDigital ? `Digital reward "${product.name}" unlocked.` : '';
+
+    // Activate 30 Days ACE Premium Pass automatically when redeemed with ACE Coins
+    const isPremiumPass =
+      product.category === 'Premium' ||
+      (product.tags || []).includes('premium-pass') ||
+      /30\s*days.*premium/i.test(product.name || '');
+
+    if (isPremiumPass) {
+      const now = new Date();
+      const baseMs =
+        user.subscription?.status === 'active' &&
+        user.subscription?.expiresAt &&
+        new Date(user.subscription.expiresAt) > now
+          ? new Date(user.subscription.expiresAt).getTime()
+          : now.getTime();
+      const expiresAt = new Date(baseMs + 30 * 24 * 60 * 60 * 1000);
+      user.subscription = {
+        plan: user.subscription?.plan === 'yearly' ? 'yearly' : 'monthly',
+        status: 'active',
+        startedAt: user.subscription?.startedAt || now,
+        expiresAt,
+      };
+      digitalDetailNote = `30 Days ACE Premium active until ${expiresAt.toLocaleDateString('en-IN')}!`;
+    }
+
+    // Unlock ACE Pro Badge directly on student profile when redeemed with ACE Coins
+    if (product.category === 'Badge' || /pro badge/i.test(product.name || '')) {
+      let proBadge = await Badge.findOne({ slug: 'ace-pro-member' });
+      if (!proBadge) {
+        proBadge = await Badge.create({
+          slug: 'ace-pro-member',
+          name: 'ACE Pro',
+          description: 'Exclusive ACE Pro badge redeemed with ACE Coins',
+          icon: '👑',
+          category: 'special',
+          condition: { type: 'store_pro_badge', value: 1 },
+          rarity: 'Epic',
+          tokenReward: 0,
+          xpReward: 50,
+        });
+      }
+      await UserBadge.findOneAndUpdate(
+        { user: userId, badge: proBadge._id },
+        { $setOnInsert: { user: userId, badge: proBadge._id, earnedAt: new Date() } },
+        { upsert: true }
+      );
+      digitalDetailNote = 'ACE Pro Badge unlocked on your Profile!';
+    }
+
     await user.save();
 
     // Create Order
@@ -80,11 +134,11 @@ exports.redeemProduct = async (req, res, next) => {
       user: userId,
       product: product._id,
       tokensSpent: product.tokenPrice,
-      status: product.category === 'Digital' ? 'completed' : 'pending',
+      status: isInstantDigital ? 'completed' : 'pending',
       deliveryInfo: deliveryInfo || {},
       digitalDelivery: {
-        activated: product.category === 'Digital',
-        details: product.category === 'Digital' ? `Digital reward "${product.name}" unlocked.` : '',
+        activated: isInstantDigital,
+        details: digitalDetailNote,
       },
       notes: notes || '',
     });

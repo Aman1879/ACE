@@ -57,6 +57,10 @@ const seedOnConnect = async () => {
     if (typeof seedInitialData === 'function') {
       await seedInitialData();
     }
+    const { seedSchoolCurriculum } = require('../utils/seedSchoolCurriculum');
+    if (typeof seedSchoolCurriculum === 'function') {
+      await seedSchoolCurriculum();
+    }
   } catch (seedErr) {
     console.warn('Seed notice:', seedErr.message);
   }

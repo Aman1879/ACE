@@ -15,10 +15,12 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import { FadeIn, LeetCodeRing, EASE_PREMIUM } from '../../components/common/MotionPrimitives';
 
 export default function PortfolioShowcaseSection() {
   const { user, isAuthenticated } = useAuth();
+  const { openLogin, openRegister } = useAuthModal();
   const [activeTab, setActiveTab] = useState('overview');
 
   const publicUrl =
@@ -107,24 +109,42 @@ export default function PortfolioShowcaseSection() {
             </div>
 
             <FadeIn inView delay={0.18} className="pt-1 flex flex-wrap items-center gap-3.5">
-              <Link
-                to={publicUrl}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#161310] hover:bg-[#27221D] text-white font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-sm group"
-              >
-                <span>
-                  {isAuthenticated && user?.username
-                    ? `Open /u/${user.username}`
-                    : 'Claim Your /u/ Handle'}
-                </span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to={isAuthenticated ? '/dashboard/portfolio' : '/login'}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#D8CFC3] hover:border-[#1B1B1B] text-[#1B1B1B] font-semibold text-xs sm:text-sm tracking-wide transition-colors"
-              >
-                <span>{isAuthenticated ? 'Customize Portfolio' : 'Student Login'}</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-              </Link>
+              {isAuthenticated && user?.username ? (
+                <Link
+                  to={publicUrl}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#161310] hover:bg-[#27221D] text-white font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-sm group"
+                >
+                  <span>{`Open /u/${user.username}`}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openRegister()}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#161310] hover:bg-[#27221D] text-white font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-sm group cursor-pointer"
+                >
+                  <span>Claim Your /u/ Handle</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              )}
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard/portfolio"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#D8CFC3] hover:border-[#1B1B1B] text-[#1B1B1B] font-semibold text-xs sm:text-sm tracking-wide transition-colors"
+                >
+                  <span>Customize Portfolio</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openLogin()}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#D8CFC3] hover:border-[#1B1B1B] text-[#1B1B1B] font-semibold text-xs sm:text-sm tracking-wide transition-colors cursor-pointer"
+                >
+                  <span>Student Login</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                </button>
+              )}
             </FadeIn>
           </div>
 

@@ -1,4 +1,4 @@
-const User    = require('../models/User');
+const User = require('../models/User');
 const Profile = require('../models/Profile');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { awardXP, awardTokens } = require('../utils/rewardEngine');
@@ -58,7 +58,7 @@ exports.getMyProfile = async (req, res, next) => {
 exports.updateMyProfile = async (req, res, next) => {
   try {
     const allowedFields = [
-      'avatar', 'bio', 'phone', 'studentType', 'college', 'grade', 'board', 'academicMarks',
+      'avatar', 'bio', 'gender', 'birthday', 'phone', 'studentType', 'college', 'grade', 'board', 'academicMarks',
       'state', 'city', 'degree', 'branch', 'graduationYear',
       'skills', 'careerInterests', 'github', 'linkedin', 'portfolio', 'twitter',
       'timezone', 'isPublic', 'location',
@@ -83,11 +83,11 @@ exports.updateMyProfile = async (req, res, next) => {
     );
 
     const { percent } = calcCompletion(profile);
-    const wasComplete  = (await User.findById(req.user.id)).profileCompleted;
+    const wasComplete = (await User.findById(req.user.id)).profileCompleted;
 
     await User.findByIdAndUpdate(req.user.id, {
       profileCompletionPercent: percent,
-      profileCompleted:         percent === 100,
+      profileCompleted: percent === 100,
     });
 
     // Award XP on first-time 100% completion
@@ -127,7 +127,7 @@ exports.uploadAvatar = async (req, res, next) => {
       req.user.id,
       {
         profileCompletionPercent: percent,
-        profileCompleted:         percent === 100,
+        profileCompleted: percent === 100,
       },
       { new: true }
     );

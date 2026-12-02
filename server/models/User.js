@@ -87,6 +87,20 @@ const userSchema = new mongoose.Schema(
       type:    Number,
       default: 0,
     },
+    subscription: {
+      plan: {
+        type: String,
+        enum: ['free', 'monthly', 'yearly'],
+        default: 'free',
+      },
+      status: {
+        type: String,
+        enum: ['inactive', 'active', 'cancelled'],
+        default: 'inactive',
+      },
+      startedAt: { type: Date, default: null },
+      expiresAt: { type: Date, default: null },
+    },
     resetPasswordOtpHash: {
       type:   String,
       select: false,

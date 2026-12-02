@@ -2,6 +2,7 @@ const Goal    = require('../models/Goal');
 const { awardXP, awardTokens, checkBadgeUnlocks } = require('../utils/rewardEngine');
 const { recordActivity } = require('../utils/streakEngine');
 const { createNotification }  = require('../utils/notificationService');
+const { incrementSchoolTaskAdded } = require('./schoolController');
 const { successResponse, errorResponse, paginatedResponse } = require('../utils/apiResponse');
 
 exports.getGoals = async (req, res, next) => {
@@ -33,7 +34,13 @@ exports.getGoal = async (req, res, next) => {
 exports.createGoal = async (req, res, next) => {
   try {
     const item = await Goal.create({ ...req.body, user: req.user.id });
-    return successResponse(res, item, 'Goal created', 201);
+    const awarded = await incrementSchoolTaskAdded(req.user.id);
+    return successResponse(
+      res,
+      item,
+      awarded.length > 0 ? 'Goal created! +5 ACE Coins earned for daily school task.' : 'Goal created',
+      201
+    );
   } catch (err) { next(err); }
 };
 

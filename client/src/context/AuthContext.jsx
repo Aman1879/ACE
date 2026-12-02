@@ -33,8 +33,16 @@ export function AuthProvider({ children }) {
     const res = await api.post('/auth/login', { email, password });
     const { token, data } = res.data;
     localStorage.setItem('ace_token', token);
-    setUser(data);
-    return data;
+    try {
+      const meRes = await api.get('/auth/me');
+      const raw = meRes.data?.data;
+      const fullData = raw?.user ? { ...raw.user, profile: raw.profile } : raw || data;
+      setUser(fullData);
+      return fullData;
+    } catch {
+      setUser(data);
+      return data;
+    }
   };
 
   const register = async (formData) => {

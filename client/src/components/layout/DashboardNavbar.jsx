@@ -25,6 +25,8 @@ import {
   BarChart2,
   StickyNote,
   ArrowRight,
+  Sparkles,
+  Crown,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -40,6 +42,7 @@ import { EASE_PREMIUM } from '../common/MotionPrimitives';
 
 const QUICK_ROUTES = [
   { label: 'Overview Dashboard', path: '/dashboard', category: 'Core', icon: Star },
+  { label: 'Practice & Brain Games', path: '/dashboard/school-practice', category: 'School Space', icon: Sparkles },
   { label: 'Coding Tracker & LeetCode Sync', path: '/dashboard/coding', category: 'Telemetry', icon: Code2, schoolHidden: true },
   { label: 'My Profile & Badges', path: '/dashboard/profile', category: 'Identity', icon: UserIcon },
   { label: 'Projects Showcase', path: '/dashboard/projects', category: 'Academic', icon: FolderOpen },
@@ -221,6 +224,26 @@ export default function DashboardNavbar({ onMobileToggle, collapsed }) {
             </span>
             <span className="text-[10px] text-[#C8C0B6] font-semibold">ACE Coins</span>
           </Link>
+
+          {/* ACE Premium Pill (Matches Reference Top-Right Pill in ACE Theme) */}
+          {isSchoolStudent && (
+            <Link
+              to="/dashboard/premium"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold transition-all shadow-sm ${
+                user?.subscription?.status === 'active'
+                  ? 'bg-gradient-to-r from-[#FF6B00] to-[#FFA116] text-white'
+                  : 'bg-[#FFF5E8] border border-[#E1B683] text-[#C84B00] hover:bg-[#FFEAD2]'
+              }`}
+              title="ACE Premium & Cheatsheets"
+            >
+              <Crown className="w-3.5 h-3.5" />
+              <span>
+                {user?.subscription?.status === 'active'
+                  ? `Premium (${user?.subscription?.plan || 'Pro'})`
+                  : 'Premium'}
+              </span>
+            </Link>
+          )}
 
           {/* Level Badge Pill */}
           <Link

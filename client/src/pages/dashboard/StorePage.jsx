@@ -15,6 +15,9 @@ import {
   Coins,
   Package,
   Sparkles,
+  Crown,
+  Award,
+  Palette,
 } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
 import toast from 'react-hot-toast';
@@ -191,7 +194,7 @@ export default function StorePage() {
 
         {activeTab === 'products' && (
           <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
-            {['All', 'Physical', 'Digital', 'Theme', 'Badge', 'Course'].map((cat) => (
+            {['All', 'Physical', 'Premium', 'Badge', 'Theme'].map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
@@ -240,10 +243,39 @@ export default function StorePage() {
                             alt={p.name}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
+                        ) : p.category === 'Premium' ? (
+                          <div className="w-full h-full bg-gradient-to-br from-[#FBF1E1] via-[#F2D3A4] to-[#D99B4E] flex flex-col items-center justify-center p-4 text-center">
+                            <div className="w-16 h-16 rounded-2xl bg-[#171310] text-[#FFA116] flex items-center justify-center shadow-lg mb-2.5 group-hover:scale-110 transition-transform">
+                              <Crown className="w-8 h-8" />
+                            </div>
+                            <span className="font-serif text-lg font-bold text-[#171310]">
+                              30 Days Pass
+                            </span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E563D] mt-0.5">
+                              Unlock Cheatsheets &amp; Exams
+                            </span>
+                          </div>
+                        ) : p.category === 'Badge' ? (
+                          <div className="w-full h-full bg-gradient-to-br from-[#171310] via-[#2C241D] to-[#463628] flex flex-col items-center justify-center p-4 text-center">
+                            <div className="w-16 h-16 rounded-2xl bg-[#FF6B00]/20 border border-[#FFA116]/40 text-[#FFA116] flex items-center justify-center shadow-lg mb-2.5 group-hover:scale-110 transition-transform">
+                              <Award className="w-8 h-8" />
+                            </div>
+                            <span className="font-serif text-lg font-bold text-[#FAF7F2]">
+                              ACE PRO
+                            </span>
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#D8B692] mt-0.5">
+                              Profile &amp; Rank Crest
+                            </span>
+                          </div>
                         ) : (
-                          <span className="group-hover:scale-110 transition-transform">
-                            {p.category === 'Physical' ? '📦' : p.category === 'Theme' ? '🎨' : '⭐'}
-                          </span>
+                          <div className="w-full h-full bg-gradient-to-br from-[#1C1814] to-[#32271E] flex flex-col items-center justify-center p-4 text-center">
+                            <div className="w-14 h-14 rounded-2xl bg-white/10 text-[#D8B692] flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                              <Palette className="w-7 h-7" />
+                            </div>
+                            <span className="text-xs font-bold text-white uppercase tracking-wider">
+                              {p.name}
+                            </span>
+                          </div>
                         )}
                         <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#171310]/85 backdrop-blur-sm border border-white/15 text-[10px] font-semibold text-[#E5DFD6] shadow-sm">
                           {p.category}

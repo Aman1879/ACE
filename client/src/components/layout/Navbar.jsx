@@ -3,12 +3,18 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import BrandLogo from '../common/BrandLogo';
 
 const NAV_EASE = [0.22, 1, 0.36, 1];
 
 export default function Navbar() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const isSchoolUser = String(user?.studentType || user?.profile?.studentType || '')
+    .toLowerCase()
+    .includes('school');
+  const dashboardHome = isSchoolUser ? '/dashboard/school-practice?mode=problems' : '/dashboard';
+  const { openLogin, openRegister } = useAuthModal();
   const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -96,7 +102,7 @@ export default function Navbar() {
           >
             {isAuthenticated ? (
               <button
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate(dashboardHome)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#9F8566] hover:bg-[#B19676] text-[#FBF9F5] text-xs font-semibold tracking-wide transition-all duration-300"
               >
                 <span>Go to Dashboard</span>
@@ -104,18 +110,20 @@ export default function Navbar() {
               </button>
             ) : (
               <>
-                <Link
-                  to="/login"
-                  className="text-[13px] font-medium text-[#E5DFD6] hover:text-white transition-colors py-1"
+                <button
+                  type="button"
+                  onClick={() => openLogin()}
+                  className="text-[13px] font-medium text-[#E5DFD6] hover:text-white transition-colors py-1 cursor-pointer"
                 >
                   Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center px-4 py-1.5 rounded-[6px] border border-[#D5CEC4]/65 hover:border-white hover:bg-white/[0.08] text-[#F7F4EE] text-xs font-semibold tracking-wide transition-all duration-300"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openRegister()}
+                  className="inline-flex items-center px-4 py-1.5 rounded-[6px] border border-[#D5CEC4]/65 hover:border-white hover:bg-white/[0.08] text-[#F7F4EE] text-xs font-semibold tracking-wide transition-all duration-300 cursor-pointer"
                 >
                   Get Started
-                </Link>
+                </button>
               </>
             )}
           </motion.div>
@@ -156,7 +164,7 @@ export default function Navbar() {
             <div className="flex flex-col gap-2.5 pb-6 pt-3 border-t border-white/10">
               {isAuthenticated ? (
                 <Link
-                  to="/dashboard"
+                  to={dashboardHome}
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full py-3 rounded-[6px] bg-[#9F8566] text-[#FBF9F5] text-center text-xs font-semibold"
                 >
@@ -164,20 +172,26 @@ export default function Navbar() {
                 </Link>
               ) : (
                 <>
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full py-3 rounded-[6px] border border-white/25 text-white text-center text-xs font-semibold"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      openLogin();
+                    }}
+                    className="w-full py-3 rounded-[6px] border border-white/25 text-white text-center text-xs font-semibold cursor-pointer"
                   >
                     Login
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full py-3 rounded-[6px] bg-[#9F8566] text-[#FBF9F5] text-center text-xs font-semibold"
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      openRegister();
+                    }}
+                    className="w-full py-3 rounded-[6px] bg-[#9F8566] text-[#FBF9F5] text-center text-xs font-semibold cursor-pointer"
                   >
                     Get Started Free
-                  </Link>
+                  </button>
                 </>
               )}
             </div>

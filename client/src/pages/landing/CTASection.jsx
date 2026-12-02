@@ -2,10 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Terminal } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import { FadeIn } from '../../components/common/MotionPrimitives';
 
 export default function CTASection() {
   const { isAuthenticated } = useAuth();
+  const { openLogin, openRegister } = useAuthModal();
 
   return (
     <section
@@ -46,20 +48,42 @@ export default function CTASection() {
               </p>
 
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link
-                  to={isAuthenticated ? '/dashboard' : '/register'}
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#D8B692] hover:bg-[#e5c7a7] text-[#14110F] font-semibold text-sm tracking-wide shadow-sm transition-all duration-300 w-full sm:w-auto group"
-                >
-                  <span>{isAuthenticated ? 'Go to Dashboard' : 'Get Started Free'}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <Link
-                  to={isAuthenticated ? '/dashboard/portfolio' : '/login'}
-                  className="inline-flex items-center justify-center gap-2 font-semibold text-sm text-[#EAE4DC] hover:text-white px-7 py-3.5 rounded-lg border border-white/25 hover:border-white/50 hover:bg-white/[0.06] transition-all w-full sm:w-auto"
-                >
-                  <Terminal className="w-4 h-4 text-[#FFA116]" />
-                  <span>{isAuthenticated ? 'View My Portfolio' : 'Student Login'}</span>
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    to="/dashboard"
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#D8B692] hover:bg-[#e5c7a7] text-[#14110F] font-semibold text-sm tracking-wide shadow-sm transition-all duration-300 w-full sm:w-auto group"
+                  >
+                    <span>Go to Dashboard</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openRegister()}
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#D8B692] hover:bg-[#e5c7a7] text-[#14110F] font-semibold text-sm tracking-wide shadow-sm transition-all duration-300 w-full sm:w-auto group cursor-pointer"
+                  >
+                    <span>Get Started Free</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </button>
+                )}
+                {isAuthenticated ? (
+                  <Link
+                    to="/dashboard/portfolio"
+                    className="inline-flex items-center justify-center gap-2 font-semibold text-sm text-[#EAE4DC] hover:text-white px-7 py-3.5 rounded-lg border border-white/25 hover:border-white/50 hover:bg-white/[0.06] transition-all w-full sm:w-auto"
+                  >
+                    <Terminal className="w-4 h-4 text-[#FFA116]" />
+                    <span>View My Portfolio</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openLogin()}
+                    className="inline-flex items-center justify-center gap-2 font-semibold text-sm text-[#EAE4DC] hover:text-white px-7 py-3.5 rounded-lg border border-white/25 hover:border-white/50 hover:bg-white/[0.06] transition-all w-full sm:w-auto cursor-pointer"
+                  >
+                    <Terminal className="w-4 h-4 text-[#FFA116]" />
+                    <span>Student Login</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>

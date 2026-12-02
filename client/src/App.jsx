@@ -1,6 +1,7 @@
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { AuthModalProvider, useAuthModal } from './context/AuthModalContext.jsx';
 import LoadingScreen from './components/common/LoadingScreen.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import GuestRoute from './routes/GuestRoute.jsx';
@@ -12,10 +13,24 @@ const PublicProfilePage = lazy(() => import('./pages/portfolio/PublicProfilePage
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 // Auth pages
-const LoginPage = lazy(() => import('./pages/auth/LoginPage.jsx'));
-const RegisterPage = lazy(() => import('./pages/auth/RegisterPage.jsx'));
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage.jsx'));
 const OnboardingPage = lazy(() => import('./pages/auth/OnboardingPage.jsx'));
+
+function LandingWithAuthModal({ mode }) {
+  const { openAuthModal } = useAuthModal();
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+
+  useEffect(() => {
+    openAuthModal(mode, {
+      email: params.get('email') || '',
+      registeredBanner: params.get('registered') === 'true',
+      redirectTo: location.state?.from?.pathname || null,
+    });
+  }, [mode, location.search]);
+
+  return <LandingPage />;
+}
 
 // Dashboard layout + pages
 const DashboardLayout = lazy(() => import('./components/layout/DashboardLayout.jsx'));
@@ -36,6 +51,13 @@ const StreakPage = lazy(() => import('./pages/dashboard/StreakPage.jsx'));
 const StorePage = lazy(() => import('./pages/dashboard/StorePage.jsx'));
 const LeaderboardPage = lazy(() => import('./pages/dashboard/LeaderboardPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage.jsx'));
+const SchoolPracticePage = lazy(() => import('./pages/dashboard/SchoolPracticePage.jsx'));
+const SchoolDiscussPage = lazy(() => import('./pages/dashboard/SchoolDiscussPage.jsx'));
+const SchoolStudyPlanPage = lazy(() => import('./pages/dashboard/SchoolStudyPlanPage.jsx'));
+const SchoolAssessmentPage = lazy(() => import('./pages/dashboard/SchoolAssessmentPage.jsx'));
+const SchoolListsPage = lazy(() => import('./pages/dashboard/SchoolListsPage.jsx'));
+const SchoolPremiumPage = lazy(() => import('./pages/dashboard/SchoolPremiumPage.jsx'));
+const SchoolCheatsheetsPage = lazy(() => import('./pages/dashboard/SchoolCheatsheetsPage.jsx'));
 
 // Admin pages
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'));
@@ -48,19 +70,20 @@ const AdminRewardRules = lazy(() => import('./pages/admin/AdminRewardRules.jsx')
 export default function App() {
   return (
     <AuthProvider>
-      <Suspense fallback={<LoadingScreen />}>
-        <Routes>
-          {/* Public */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/u/:username" element={<PublicProfilePage />} />
-          <Route path="/portfolio/:username" element={<PublicProfilePage />} />
-          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+      <AuthModalProvider>
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
+            {/* Public */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/u/:username" element={<PublicProfilePage />} />
+            <Route path="/portfolio/:username" element={<PublicProfilePage />} />
+            <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
-          {/* Guest-only (redirect to /dashboard if logged in) */}
-          <Route element={<GuestRoute />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-          </Route>
+            {/* Guest-only: open auth card smoothly right over the blurred ACE studio */}
+            <Route element={<GuestRoute />}>
+              <Route path="/login" element={<LandingWithAuthModal mode="login" />} />
+              <Route path="/register" element={<LandingWithAuthModal mode="register" />} />
+            </Route>
 
           {/* Protected: onboarding */}
           <Route element={<ProtectedRoute />}>
@@ -87,6 +110,14 @@ export default function App() {
               <Route path="store" element={<StorePage />} />
               <Route path="leaderboard" element={<LeaderboardPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="school-practice" element={<SchoolPracticePage />} />
+              <Route path="discuss" element={<SchoolDiscussPage />} />
+              <Route path="study-plan" element={<SchoolStudyPlanPage />} />
+              <Route path="assessment" element={<SchoolAssessmentPage />} />
+              <Route path="lists" element={<SchoolListsPage />} />
+              <Route path="lists/:listId" element={<SchoolListsPage />} />
+              <Route path="premium" element={<SchoolPremiumPage />} />
+              <Route path="cheatsheets" element={<SchoolCheatsheetsPage />} />
             </Route>
 
             {/* Direct convenience aliases redirecting to dashboard modules */}
@@ -106,6 +137,12 @@ export default function App() {
             <Route path="/store" element={<Navigate to="/dashboard/store" replace />} />
             <Route path="/leaderboard" element={<Navigate to="/dashboard/leaderboard" replace />} />
             <Route path="/settings" element={<Navigate to="/dashboard/settings" replace />} />
+            <Route path="/school-practice" element={<Navigate to="/dashboard/school-practice" replace />} />
+            <Route path="/discuss" element={<Navigate to="/dashboard/discuss" replace />} />
+            <Route path="/study-plan" element={<Navigate to="/dashboard/study-plan" replace />} />
+            <Route path="/assessment" element={<Navigate to="/dashboard/assessment" replace />} />
+            <Route path="/premium" element={<Navigate to="/dashboard/premium" replace />} />
+            <Route path="/cheatsheets" element={<Navigate to="/dashboard/cheatsheets" replace />} />
           </Route>
 
           {/* Admin */}
@@ -119,10 +156,11 @@ export default function App() {
             </Route>
           </Route>
 
-          {/* Catch-all */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
+            {/* Catch-all */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </AuthModalProvider>
     </AuthProvider>
   );
 }

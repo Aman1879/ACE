@@ -33,6 +33,8 @@ import {
   Copy,
 } from 'lucide-react';
 import { sendPortfolioContact } from '../../services/profileService';
+import { useAuthModal } from '../../context/AuthModalContext';
+import HexBadgeShowcaseCard from '../common/HexBadgeShowcase';
 import BrandLogo from '../common/BrandLogo';
 import toast from 'react-hot-toast';
 
@@ -42,6 +44,7 @@ export default function GeneratedPortfolio({
   embedded = false,
   onOpenSettings = null,
 }) {
+  const { openRegister } = useAuthModal();
   const {
     user = {},
     profile = {},
@@ -429,15 +432,16 @@ export default function GeneratedPortfolio({
                 </Link>
               )
             ) : (
-              <Link
-                to="/register"
+              <button
+                type="button"
+                onClick={() => openRegister()}
                 style={{
                   background: `linear-gradient(135deg, ${palette.primary}, ${palette.accent})`,
                 }}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold text-white shadow-sm hover:opacity-95 transition"
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold text-white shadow-sm hover:opacity-95 transition cursor-pointer"
               >
                 Join ACE
-              </Link>
+              </button>
             )}
           </div>
         </div>
@@ -1399,18 +1403,11 @@ export default function GeneratedPortfolio({
             )}
 
             {badges.length > 0 && (
-              <div className="flex flex-wrap gap-3">
-                {badges.map((b) => (
-                  <div
-                    key={b._id || b.slug}
-                    style={{ backgroundColor: palette.surface, borderColor: palette.border }}
-                    className="px-4 py-2.5 rounded-2xl border flex items-center gap-2.5 text-xs font-bold"
-                  >
-                    <span className="text-lg">{b.icon || '🏅'}</span>
-                    <span>{b.name}</span>
-                  </div>
-                ))}
-              </div>
+              <HexBadgeShowcaseCard
+                badges={badges}
+                viewAllPath={null}
+                dark={isDark}
+              />
             )}
           </section>
         )}

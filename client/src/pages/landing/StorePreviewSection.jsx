@@ -3,11 +3,13 @@ import { motion } from 'framer-motion';
 import { Coins, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import { FadeIn, StaggerGrid, StaggerItem } from '../../components/common/MotionPrimitives';
 
 export default function StorePreviewSection() {
   const { isAuthenticated } = useAuth();
-  const targetRoute = isAuthenticated ? '/dashboard/store' : '/register';
+  const { openRegister } = useAuthModal();
+  const targetRoute = '/dashboard/store';
 
   const products = [
     {
@@ -55,13 +57,24 @@ export default function StorePreviewSection() {
               Every LeetCode solve, daily streak, and published project mints ACE Coins redeemable for real desk essentials and bespoke studio apparel.
             </p>
           </div>
-          <Link
-            to={targetRoute}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#D8B692] hover:bg-[#e2c4a4] text-[#14110F] font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-sm self-start md:self-auto group shrink-0"
-          >
-            <span>{isAuthenticated ? 'Open ACE Store' : 'Explore Store'}</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              to={targetRoute}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#D8B692] hover:bg-[#e2c4a4] text-[#14110F] font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-sm self-start md:self-auto group shrink-0"
+            >
+              <span>Open ACE Store</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openRegister()}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#D8B692] hover:bg-[#e2c4a4] text-[#14110F] font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-sm self-start md:self-auto group shrink-0 cursor-pointer"
+            >
+              <span>Explore Store</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          )}
         </FadeIn>
 
         <StaggerGrid inView stagger={0.08} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -92,12 +105,22 @@ export default function StorePreviewSection() {
                     <Coins className="w-4 h-4 text-[#FF6B00]" />
                     <span>{p.price.toLocaleString()} ACE Coins</span>
                   </div>
-                  <Link
-                    to={targetRoute}
-                    className="text-xs font-bold text-[#3D9E52] hover:text-[#1C1814] transition-colors flex items-center gap-1"
-                  >
-                    <span>Redeem →</span>
-                  </Link>
+                  {isAuthenticated ? (
+                    <Link
+                      to={targetRoute}
+                      className="text-xs font-bold text-[#3D9E52] hover:text-[#1C1814] transition-colors flex items-center gap-1"
+                    >
+                      <span>Redeem →</span>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openRegister()}
+                      className="text-xs font-bold text-[#3D9E52] hover:text-[#1C1814] transition-colors flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Redeem →</span>
+                    </button>
+                  )}
                 </div>
               </motion.div>
             </StaggerItem>

@@ -1,5 +1,5 @@
-import React from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   User,
@@ -21,19 +21,75 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
+  MessageSquare,
+  BookOpen,
+  Crown,
+  ListChecks,
+  Lock,
+  Plus,
+  Star,
+  Bookmark,
   ShieldCheck,
+  Sparkles,
   TrendingUp,
   Shield,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
+import { createMySchoolList, getMySchoolLists } from '../../services/schoolService';
 import BrandLogo from '../common/BrandLogo';
 
 export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }) {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [showMoreSchoolNav, setShowMoreSchoolNav] = useState(false);
+  const [myLists, setMyLists] = useState([]);
+  const [showNewListInput, setShowNewListInput] = useState(false);
+  const [newListTitle, setNewListTitle] = useState('');
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const practiceModeParam = searchParams.get('mode') || 'problems';
   const isSchoolStudent = String(user?.studentType || user?.profile?.studentType || '')
     .toLowerCase()
     .includes('school');
-  const schoolGrade = user?.profile?.grade || user?.grade || 'Class 6-10';
+  const isPremiumActive = user?.subscription?.status === 'active';
+
+  const loadSidebarLists = useCallback(async () => {
+    if (!isSchoolStudent) return;
+    try {
+      const res = await getMySchoolLists();
+      setMyLists(res?.data?.data?.lists || []);
+    } catch {
+      // non-blocking
+    }
+  }, [isSchoolStudent]);
+
+  useEffect(() => {
+    loadSidebarLists();
+    const handler = () => loadSidebarLists();
+    window.addEventListener('ace-lists-updated', handler);
+    return () => window.removeEventListener('ace-lists-updated', handler);
+  }, [loadSidebarLists]);
+
+  const handleQuickCreateList = async (e) => {
+    e.preventDefault();
+    if (!newListTitle.trim()) return;
+    try {
+      const res = await createMySchoolList({ title: newListTitle.trim(), isPrivate: true });
+      const created = res?.data?.data;
+      setNewListTitle('');
+      setShowNewListInput(false);
+      toast.success(`List "${created?.title || 'Custom'}" created!`);
+      loadSidebarLists();
+      if (created?.slug) navigate(`/dashboard/lists/${created.slug}`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not create list');
+    }
+  };
+  const schoolGrade = user?.profile?.grade || user?.grade || 'Class 5';
   const schoolBoard = user?.profile?.board || user?.board || 'CBSE';
   const formattedGrade = String(schoolGrade).toLowerCase().includes('class')
     ? schoolGrade
@@ -104,109 +160,332 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
         <div className="relative z-10 flex-1 overflow-y-auto px-3 py-3 space-y-4 hide-scrollbar">
           {isSchoolStudent ? (
             <>
-              {/* School Group 1: MY SCHOOL SPACE */}
-              <div>
+              {/* Top 5 Primary School Options + More Toggle (Matching Reference Sidebar) */}
+              <div className="space-y-0.5">
+                <NavLink
+                  to="/dashboard/school-practice?mode=problems"
+                  onClick={onMobileClose}
+                  className={() =>
+                    `sidebar-link ${
+                      location.pathname === '/dashboard/school-practice' &&
+                      (practiceModeParam === 'problems' || !searchParams.get('mode'))
+                        ? 'sidebar-link-active'
+                        : ''
+                    }`
+                  }
+                >
+                  <Target className="w-4 h-4 flex-shrink-0" />
+                  {!collapsed && <span>Problems</span>}
+                </NavLink>
+
+                <NavLink
+                  to="/dashboard/study-plan"
+                  onClick={onMobileClose}
+                  className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                >
+                  <BookOpen className="w-4 h-4 flex-shrink-0" />
+                  {!collapsed && <span>Study Plan</span>}
+                </NavLink>
+
+                <NavLink
+                  to="/dashboard/assessment"
+                  onClick={onMobileClose}
+                  className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                >
+                  <ClipboardCheck className="w-4 h-4 flex-shrink-0" />
+                  {!collapsed && <span>Assessment</span>}
+                </NavLink>
+
+                <NavLink
+                  to="/dashboard/school-practice?mode=games"
+                  onClick={onMobileClose}
+                  className={() =>
+                    `sidebar-link ${
+                      location.pathname === '/dashboard/school-practice' &&
+                      practiceModeParam === 'games'
+                        ? 'sidebar-link-active'
+                        : ''
+                    }`
+                  }
+                >
+                  <Sparkles className="w-4 h-4 flex-shrink-0" />
+                  {!collapsed && <span>Games</span>}
+                </NavLink>
+
+                <NavLink
+                  to="/dashboard/discuss"
+                  onClick={onMobileClose}
+                  className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                >
+                  <MessageSquare className="w-4 h-4 flex-shrink-0" />
+                  {!collapsed && <span>Discuss</span>}
+                </NavLink>
+              </div>
+
+              {/* More / Collapse Toggle */}
+              <div className="pt-1 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setShowMoreSchoolNav((prev) => !prev)}
+                  className={`sidebar-link w-full text-left text-[#C4BCB2] hover:text-white cursor-pointer ${
+                    collapsed ? 'justify-center' : ''
+                  }`}
+                >
+                  {showMoreSchoolNav ? (
+                    <ChevronUp className="w-4 h-4 flex-shrink-0 text-[#D8B692]" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 flex-shrink-0 text-[#D8B692]" />
+                  )}
+                  {!collapsed && <span>{showMoreSchoolNav ? 'Collapse' : 'More'}</span>}
+                </button>
+              </div>
+
+              {/* Expanded School Workspace Options after clicking More */}
+              {showMoreSchoolNav && (
+                <div className="space-y-4 pt-1">
+                  <div>
+                    {!collapsed && (
+                      <span className="px-3 text-[10px] font-mono font-bold tracking-widest text-[#8B8175] uppercase block mb-1.5">
+                        My School Space
+                      </span>
+                    )}
+                    <div className="space-y-0.5">
+                      <NavLink
+                        to="/dashboard"
+                        end
+                        onClick={onMobileClose}
+                        className={({ isActive }) =>
+                          `sidebar-link ${isActive ? '!bg-[#9F8566] !text-[#FBF9F5] !font-semibold shadow-sm' : ''}`
+                        }
+                      >
+                        <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Overview</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/school-practice?mode=curriculum"
+                        onClick={onMobileClose}
+                        className={() =>
+                          `sidebar-link ${
+                            location.pathname === '/dashboard/school-practice' &&
+                            practiceModeParam === 'curriculum'
+                              ? 'sidebar-link-active'
+                              : ''
+                          }`
+                        }
+                      >
+                        <FileText className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Chapters &amp; Syllabus</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/profile"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <User className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>My School Profile</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/achievements"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <Trophy className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Achievements &amp; Medals</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/certificates"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <Award className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Certificates</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/projects"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <FolderOpen className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>School Projects</span>}
+                      </NavLink>
+                    </div>
+                  </div>
+
+                  <div>
+                    {!collapsed && (
+                      <span className="px-3 text-[10px] font-mono font-bold tracking-widest text-[#8B8175] uppercase block mb-1.5">
+                        Study &amp; Habits
+                      </span>
+                    )}
+                    <div className="space-y-0.5">
+                      <NavLink
+                        to="/dashboard/goals"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <CheckSquare className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Daily Study Goals</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/notes"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <StickyNote className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Subject Notes</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/streak"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <Flame className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Streak &amp; Rewards</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/store"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <ShoppingBag className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>ACE Store</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/leaderboard"
+                        onClick={onMobileClose}
+                        className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                      >
+                        <BarChart2 className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Leaderboard</span>}
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/school-practice?mode=progress"
+                        onClick={onMobileClose}
+                        className={() =>
+                          `sidebar-link ${
+                            location.pathname === '/dashboard/school-practice' &&
+                            practiceModeParam === 'progress'
+                              ? 'sidebar-link-active'
+                              : ''
+                          }`
+                        }
+                      >
+                        <TrendingUp className="w-4 h-4 flex-shrink-0" />
+                        {!collapsed && <span>Analytics &amp; Progress</span>}
+                      </NavLink>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* My Lists Section (Mirrors Screenshot: Favorite + Best Questions + Add New) */}
+              <div className="pt-2 border-t border-white/10">
                 {!collapsed && (
-                  <span className="px-3 text-[10px] font-mono font-bold tracking-widest text-[#8B8175] uppercase block mb-1.5">
-                    My School Space
-                  </span>
+                  <div className="px-3 flex items-center justify-between mb-1.5">
+                    <span className="text-[11px] font-bold text-[#A89E92]">My Lists</span>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewListInput((v) => !v)}
+                      title="Create new list"
+                      className="p-0.5 rounded hover:bg-white/10 text-[#C4BCB2] hover:text-white cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 )}
+
+                {!collapsed && showNewListInput && (
+                  <form onSubmit={handleQuickCreateList} className="px-2 mb-2 flex gap-1">
+                    <input
+                      type="text"
+                      value={newListTitle}
+                      onChange={(e) => setNewListTitle(e.target.value)}
+                      placeholder="New list name..."
+                      className="w-full px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[11px] text-white placeholder-[#8B8175] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="px-2 py-1 rounded-lg bg-[#FF6B00] text-white text-[10px] font-bold cursor-pointer"
+                    >
+                      Add
+                    </button>
+                  </form>
+                )}
+
                 <div className="space-y-0.5">
-                  <NavLink
-                    to="/dashboard"
-                    end
-                    onClick={onMobileClose}
-                    className={({ isActive }) =>
-                      `sidebar-link ${isActive ? '!bg-[#9F8566] !text-[#FBF9F5] !font-semibold shadow-sm' : ''}`
-                    }
-                  >
-                    <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>Overview</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/profile"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <User className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>My School Profile</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/achievements"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <Trophy className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>Achievements &amp; Medals</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/certificates"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <Award className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>Certificates</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/projects"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <FolderOpen className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>School Projects</span>}
-                  </NavLink>
+                  {(myLists.length > 0
+                    ? myLists
+                    : [
+                        { slug: 'favorite', title: 'Favorite', iconType: 'star', isPrivate: true },
+                        { slug: 'best-questions', title: 'Best Questions', iconType: 'list', isPrivate: false },
+                      ]
+                  ).map((lst) => (
+                    <NavLink
+                      key={lst.slug || lst._id}
+                      to={`/dashboard/lists/${lst.slug || lst._id}`}
+                      onClick={onMobileClose}
+                      className={({ isActive }) =>
+                        `sidebar-link justify-between ${isActive ? 'sidebar-link-active' : ''}`
+                      }
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        {lst.iconType === 'star' ? (
+                          <Star className="w-4 h-4 flex-shrink-0 text-[#FFA116] fill-[#FFA116]" />
+                        ) : lst.iconType === 'list' ? (
+                          <ListChecks className="w-4 h-4 flex-shrink-0 text-[#D8B692]" />
+                        ) : (
+                          <Bookmark className="w-4 h-4 flex-shrink-0 text-[#9F8566]" />
+                        )}
+                        {!collapsed && <span className="truncate">{lst.title}</span>}
+                      </span>
+                      {!collapsed &&
+                        (lst.isPrivate ? (
+                          <Lock className="w-3 h-3 text-[#8B8175] shrink-0" />
+                        ) : (
+                          <Globe className="w-3 h-3 text-[#8B8175] shrink-0" />
+                        ))}
+                    </NavLink>
+                  ))}
                 </div>
               </div>
 
-              {/* School Group 2: STUDY & REWARDS */}
-              <div>
-                {!collapsed && (
-                  <span className="px-3 text-[10px] font-mono font-bold tracking-widest text-[#8B8175] uppercase block mb-1.5">
-                    Study &amp; Habits
+              {/* Cheatsheets (Unlocked upon subscription) & Premium */}
+              <div className="pt-2 border-t border-white/10 space-y-0.5">
+                <NavLink
+                  to="/dashboard/cheatsheets"
+                  onClick={onMobileClose}
+                  className={({ isActive }) =>
+                    `sidebar-link justify-between ${isActive ? 'sidebar-link-active' : ''}`
+                  }
+                >
+                  <span className="flex items-center gap-2.5">
+                    <FileText className="w-4 h-4 flex-shrink-0 text-[#D8B692]" />
+                    {!collapsed && <span>Cheatsheets</span>}
                   </span>
-                )}
-                <div className="space-y-0.5">
-                  <NavLink
-                    to="/dashboard/goals"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <CheckSquare className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>Daily Study Goals</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/notes"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <StickyNote className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>Subject Notes</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/streak"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <Flame className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>Streak &amp; Rewards</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/store"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <ShoppingBag className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>ACE Store</span>}
-                  </NavLink>
-                  <NavLink
-                    to="/dashboard/leaderboard"
-                    onClick={onMobileClose}
-                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-                  >
-                    <BarChart2 className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && <span>Leaderboard</span>}
-                  </NavLink>
-                </div>
+                  {!collapsed && !isPremiumActive && (
+                    <Lock className="w-3 h-3 text-[#FFA116] shrink-0" />
+                  )}
+                </NavLink>
+
+                <NavLink
+                  to="/dashboard/premium"
+                  onClick={onMobileClose}
+                  className={({ isActive }) =>
+                    `sidebar-link justify-between text-[#FFA116] hover:text-[#FFB74D] ${
+                      isActive ? 'sidebar-link-active' : ''
+                    }`
+                  }
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Crown className="w-4 h-4 flex-shrink-0 text-[#FFA116]" />
+                    {!collapsed && <span className="font-bold">Premium</span>}
+                  </span>
+                  {!collapsed && isPremiumActive && (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#57C76F]/20 text-[#57C76F] font-extrabold">
+                      PRO
+                    </span>
+                  )}
+                </NavLink>
               </div>
             </>
           ) : (
@@ -389,34 +668,36 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
             </>
           )}
 
-          {/* Group 4: SYSTEM */}
-          <div>
-            {!collapsed && (
-              <span className="px-3 text-[10px] font-mono font-bold tracking-widest text-[#8B8175] uppercase block mb-1.5">
-                System
-              </span>
-            )}
-            <div className="space-y-0.5">
-              <NavLink
-                to="/dashboard/settings"
-                onClick={onMobileClose}
-                className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
-              >
-                <Settings className="w-4 h-4 flex-shrink-0" />
-                {!collapsed && <span>Settings</span>}
-              </NavLink>
-              {user?.role === 'admin' && (
+          {/* Group 4: SYSTEM (for school students shown cleanly when More is expanded) */}
+          {(!isSchoolStudent || showMoreSchoolNav) && (
+            <div>
+              {!collapsed && (
+                <span className="px-3 text-[10px] font-mono font-bold tracking-widest text-[#8B8175] uppercase block mb-1.5">
+                  System
+                </span>
+              )}
+              <div className="space-y-0.5">
                 <NavLink
-                  to="/admin"
+                  to="/dashboard/settings"
                   onClick={onMobileClose}
                   className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
                 >
-                  <Shield className="w-4 h-4 flex-shrink-0" />
-                  {!collapsed && <span>Admin Console</span>}
+                  <Settings className="w-4 h-4 flex-shrink-0" />
+                  {!collapsed && <span>Settings</span>}
                 </NavLink>
-              )}
+                {user?.role === 'admin' && (
+                  <NavLink
+                    to="/admin"
+                    onClick={onMobileClose}
+                    className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                  >
+                    <Shield className="w-4 h-4 flex-shrink-0" />
+                    {!collapsed && <span>Admin Console</span>}
+                  </NavLink>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Bottom Academic / Placement Readiness Badge */}

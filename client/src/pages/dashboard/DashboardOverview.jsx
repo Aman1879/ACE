@@ -11,8 +11,20 @@ import { getGamificationSummary, getBadges } from '../../services/gamificationSe
 import { getCodingProfiles } from '../../services/codingService';
 import { getAchievements, createAchievement } from '../../services/achievementService';
 import { getCertificates } from '../../services/certificateService';
+import {
+  getSchoolWorkspace,
+  markSchoolAttendance,
+  getSchoolCurriculum,
+} from '../../services/schoolService';
+import { SCHOOL_GRADES } from '../../data/indianInstitutions';
 import { buildActivityHeatmap } from '../../utils/heatmap';
 import Modal from '../../components/common/Modal';
+import HexBadgeShowcaseCard from '../../components/common/HexBadgeShowcase';
+import {
+  SchoolAttendanceCalendarCard,
+  SchoolDailyTasksBoard,
+  SchoolLearningHubBanner,
+} from '../../components/school/SchoolWorkspaceWidgets';
 import {
   FadeIn,
   StaggerGrid,
@@ -61,6 +73,7 @@ export default function DashboardOverview() {
   const [internshipCount, setInternshipCount] = useState(0);
   const [badgeCount, setBadgeCount] = useState(0);
   const [earnedBadges, setEarnedBadges] = useState([]);
+  const [allBadges, setAllBadges] = useState([]);
   const [codingProfiles, setCodingProfiles] = useState([]);
   const [achievementsList, setAchievementsList] = useState([]);
   const [achievementCount, setAchievementCount] = useState(0);
@@ -70,6 +83,12 @@ export default function DashboardOverview() {
   const [loading, setLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState(() => new Date());
+  const [attendanceMonth, setAttendanceMonth] = useState(() =>
+    new Date().toISOString().slice(0, 7)
+  );
+  const [schoolWorkspace, setSchoolWorkspace] = useState(null);
+  const [schoolSubjects, setSchoolSubjects] = useState([]);
+  const [markingAttendance, setMarkingAttendance] = useState(false);
 
   // Modals state
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
@@ -176,6 +195,7 @@ export default function DashboardOverview() {
           ? badgeRes.value.data
           : [];
         const unlocked = bList.filter((b) => b.isUnlocked);
+        setAllBadges(bList);
         setEarnedBadges(unlocked);
         setBadgeCount(unlocked.length);
       }
@@ -214,6 +234,31 @@ export default function DashboardOverview() {
       const schoolMode = String(fetchedProfile?.studentType || user?.studentType || '')
         .toLowerCase()
         .includes('school');
+
+      if (schoolMode) {
+        try {
+          const [swRes, curRes] = await Promise.allSettled([
+            getSchoolWorkspace(attendanceMonth),
+            getSchoolCurriculum(),
+          ]);
+          const swData = swRes.status === 'fulfilled' ? swRes.value?.data?.data : null;
+          if (swData) {
+            setSchoolWorkspace(swData);
+            if (Array.isArray(swData.newlyAwarded) && swData.newlyAwarded.length > 0) {
+              swData.newlyAwarded.forEach((r) => {
+                toast.success(`${r.title} · +${r.coins} ACE Coins!`);
+              });
+              loadUser();
+            }
+          }
+          const curData = curRes.status === 'fulfilled' ? curRes.value?.data?.data : null;
+          if (curData?.subjects) {
+            setSchoolSubjects(curData.subjects);
+          }
+        } catch {
+          // non-blocking
+        }
+      }
 
       if (goalRes.status === 'fulfilled' && goalRes.value?.data) {
         const goals = goalRes.value.data.data || goalRes.value.data || [];
@@ -302,7 +347,37 @@ export default function DashboardOverview() {
       setLoading(false);
       setIsSyncing(false);
     }
-  }, [user?.studentType]);
+  }, [user?.studentType, attendanceMonth]);
+
+  const handleMarkAttendance = async () => {
+    try {
+      setMarkingAttendance(true);
+      const res = await markSchoolAttendance();
+      const data = res?.data?.data || {};
+      if (Array.isArray(data.newlyAwarded) && data.newlyAwarded.length > 0) {
+        data.newlyAwarded.forEach((r) => {
+          toast.success(`${r.title} · +${r.coins} ACE Coins!`);
+        });
+      } else {
+        toast.success(res?.data?.message || 'Marked Present for today!');
+      }
+      await Promise.all([fetchRealDashboardData(true), loadUser()]);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not mark attendance.');
+    } finally {
+      setMarkingAttendance(false);
+    }
+  };
+
+  const handleChangeAttendanceMonth = async (nextMonthStr) => {
+    setAttendanceMonth(nextMonthStr);
+    try {
+      const swRes = await getSchoolWorkspace(nextMonthStr);
+      if (swRes?.data?.data) setSchoolWorkspace(swRes.data.data);
+    } catch {
+      // ignore cleanly
+    }
+  };
 
   useEffect(() => {
     fetchRealDashboardData(false);
@@ -538,7 +613,7 @@ export default function DashboardOverview() {
     ? String(profile.grade).toLowerCase().includes('class')
       ? profile.grade
       : `Class ${profile.grade}`
-    : 'Class 6-10';
+    : 'Class 5';
   const schoolBoardDisplay = profile?.board || 'CBSE';
   const displayCollege = profile?.college || user?.college || (isSchoolStudent ? 'School Track' : 'Collegiate Track');
   const displayBranch = profile?.branch || user?.branch || (isSchoolStudent ? schoolBoardDisplay : 'Engineering');
@@ -996,6 +1071,40 @@ export default function DashboardOverview() {
         </StaggerItem>
       </StaggerGrid>
 
+      {/* ─── School Student Focus Workspace: Practice Games + Attendance Calendar + Daily Tasks ─── */}
+      {isSchoolStudent && (
+        <div className="space-y-6">
+          <SchoolLearningHubBanner
+            studentName={displayName}
+            gradeDisplay={schoolGradeDisplay}
+            subjects={schoolSubjects}
+            problemsSolvedToday={schoolWorkspace?.problemsSolvedToday || 0}
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-6">
+              <SchoolAttendanceCalendarCard
+                monthStr={schoolWorkspace?.month || attendanceMonth}
+                presentDates={schoolWorkspace?.presentDates || []}
+                todayStr={schoolWorkspace?.todayStr || new Date().toISOString().slice(0, 10)}
+                attendanceMarkedToday={Boolean(schoolWorkspace?.attendanceMarkedToday)}
+                onMarkAttendance={handleMarkAttendance}
+                markingAttendance={markingAttendance}
+                onChangeMonth={handleChangeAttendanceMonth}
+              />
+            </div>
+
+            <div className="lg:col-span-6">
+              <SchoolDailyTasksBoard
+                dailyTasks={schoolWorkspace?.dailyTasks || []}
+                problemsSolvedToday={schoolWorkspace?.problemsSolvedToday || 0}
+                onOpenAddTask={() => setIsGoalModalOpen(true)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ─── Two-Column Middle Grid ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (7 cols) */}
@@ -1087,95 +1196,17 @@ export default function DashboardOverview() {
             </div>
           </div>
 
-          {/* ─── Earned Badges & Verified Honors Showcase ──────────────── */}
-          <div className="bg-white rounded-2xl border border-[#E6DFD3] p-6 shadow-card space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-xl bg-orange-100 text-[#FF6B00] flex items-center justify-center font-bold">
-                  <Award className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#1C1814]">Earned Badges &amp; Verified Honors</h3>
-                  <p className="text-xs text-gray-400">
-                    {earnedBadges.length > 0
-                      ? `${earnedBadges.length} verified badge${earnedBadges.length === 1 ? '' : 's'} stamped to your student passport`
-                      : 'Unlock milestone badges via streaks, coding syncs, and projects'}
-                  </p>
-                </div>
-              </div>
-              <Link
-                to="/dashboard/achievements"
-                className="text-xs font-bold text-[#FF6B00] hover:underline flex items-center space-x-1"
-              >
-                <span>All Milestones</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            {earnedBadges.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {earnedBadges.map((b) => (
-                  <motion.div
-                    key={b._id || b.slug}
-                    whileHover={{ y: -3 }}
-                    className="p-3.5 rounded-xl border border-emerald-200/80 bg-gradient-to-br from-[#F3FBF3] to-white hover:border-[#57C76F] transition-all text-center space-y-1.5 shadow-sm"
-                  >
-                    <div className="text-2xl filter drop-shadow-xs">{b.icon || '🏅'}</div>
-                    <div className="text-xs font-black text-gray-900 leading-tight">{b.name}</div>
-                    <span
-                      className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider ${
-                        b.rarity === 'Legendary'
-                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                          : b.rarity === 'Epic'
-                          ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                          : b.rarity === 'Rare'
-                          ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                      }`}
-                    >
-                      {b.rarity || 'Verified'}
-                    </span>
-                    <p className="text-[10px] text-gray-500 line-clamp-1">{b.description}</p>
-                    <div className="text-[9px] font-bold text-emerald-600 pt-1 border-t border-emerald-100 flex items-center justify-center space-x-1">
-                      <ShieldCheck className="w-3 h-3" />
-                      <span>Unlocked</span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-4 rounded-xl bg-orange-50/70 border border-orange-200/80 flex items-center justify-between text-xs text-orange-950 gap-3">
-                <div className="flex items-center space-x-2">
-                  <Sparkles className="w-4 h-4 text-[#FF6B00] shrink-0" />
-                  <span>
-                    {isSchoolStudent
-                      ? 'Add your school marks, medals, or study goals to unlock honors & badges!'
-                      : (
-                        <>
-                          Link your LeetCode/GitHub account or log a coding solve to unlock your <strong>Coding Pioneer</strong> badge!
-                        </>
-                      )}
-                  </span>
-                </div>
-                {isSchoolStudent ? (
-                  <button
-                    type="button"
-                    onClick={() => setIsAchievementModalOpen(true)}
-                    className="px-3 py-1.5 rounded-lg bg-[#FF6B00] text-white font-bold text-xs shrink-0 shadow-sm"
-                  >
-                    + Add Honor
-                  </button>
-                ) : (
-                  <Link
-                    to="/dashboard/coding"
-                    className="px-3 py-1.5 rounded-lg bg-[#FF6B00] text-white font-bold text-xs shrink-0 shadow-sm"
-                  >
-                    Open Tracker
-                  </Link>
-                )}
-              </div>
-            )}
-          </div>
+          {/* ─── Badges Showcase (LeetCode-Inspired 3D Hexagonal Podium) ─── */}
+          <HexBadgeShowcaseCard
+            badges={earnedBadges}
+            allBadges={allBadges}
+            viewAllPath="/dashboard/streak"
+            emptyHint={
+              isSchoolStudent
+                ? 'Complete daily study goals to unlock'
+                : 'Link LeetCode or log a solve to unlock'
+            }
+          />
 
           {/* School Academic & Achievements Strip OR Live Developer Platforms Strip */}
           {isSchoolStudent ? (
@@ -1826,15 +1857,15 @@ export default function DashboardOverview() {
             <div>
               <label className="label">Class / Grade</label>
               <select
-                value={marksForm.grade || profile?.grade || 'Class 10'}
+                value={marksForm.grade || profile?.grade || 'Class 5'}
                 onChange={(e) => setMarksForm({ ...marksForm, grade: e.target.value })}
                 className="select-field"
               >
-                <option value="Class 6">Class 6</option>
-                <option value="Class 7">Class 7</option>
-                <option value="Class 8">Class 8</option>
-                <option value="Class 9">Class 9</option>
-                <option value="Class 10">Class 10</option>
+                {SCHOOL_GRADES.map((g) => (
+                  <option key={g} value={`Class ${g}`}>
+                    Class {g}
+                  </option>
+                ))}
               </select>
             </div>
             <div>

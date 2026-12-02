@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
 import { FadeIn } from '../../components/common/MotionPrimitives';
+import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import heroWorkspace8k from '../../assets/hero-workspace-8k.webp';
 
 const FEATURES = [
@@ -53,6 +55,8 @@ function getVisibleCount(width) {
 }
 
 export default function FeaturesSection() {
+  const { isAuthenticated } = useAuth();
+  const { openRegister } = useAuthModal();
   const [activeFilter, setActiveFilter] = useState('All');
   const [visibleCount, setVisibleCount] = useState(() =>
     typeof window !== 'undefined' ? getVisibleCount(window.innerWidth) : 4
@@ -271,13 +275,24 @@ export default function FeaturesSection() {
                             {filtered.length}
                           </span>
                         </div>
-                        <Link
-                          to="/register"
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#FF6B00] hover:bg-[#e86200] text-white text-xs font-bold transition-colors"
-                        >
-                          <span>OPEN WORKSPACE</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
+                        {isAuthenticated ? (
+                          <Link
+                            to="/dashboard"
+                            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#FF6B00] hover:bg-[#e86200] text-white text-xs font-bold transition-colors"
+                          >
+                            <span>OPEN WORKSPACE</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openRegister()}
+                            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#FF6B00] hover:bg-[#e86200] text-white text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            <span>OPEN WORKSPACE</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
 
                       {/* Center/Right Showcase Copy & Circular Navigation Arrows */}
@@ -291,12 +306,22 @@ export default function FeaturesSection() {
                           build resumes, and earn ACE Coins across every daily milestone.
                         </p>
                         <div className="pt-1 flex items-center gap-3">
-                          <Link
-                            to="/register"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#FF6B00] hover:bg-[#e86200] text-white text-xs font-bold tracking-wide shadow transition-colors"
-                          >
-                            EXPLORE NOW
-                          </Link>
+                          {isAuthenticated ? (
+                            <Link
+                              to="/dashboard"
+                              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#FF6B00] hover:bg-[#e86200] text-white text-xs font-bold tracking-wide shadow transition-colors"
+                            >
+                              EXPLORE NOW
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openRegister()}
+                              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#FF6B00] hover:bg-[#e86200] text-white text-xs font-bold tracking-wide shadow transition-colors cursor-pointer"
+                            >
+                              EXPLORE NOW
+                            </button>
+                          )}
                           <span className="text-[11px] font-mono text-[#A89E92]">
                             {String((slideIndex % filtered.length) + 1).padStart(2, '0')} /{' '}
                             {String(filtered.length).padStart(2, '0')}

@@ -24,6 +24,7 @@ import BrandLogo from '../../components/common/BrandLogo';
 import Avatar from '../../components/common/Avatar';
 import { FadeIn } from '../../components/common/MotionPrimitives';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 
 const EXAMPLE_PASSES = {
   college: {
@@ -56,6 +57,7 @@ const EXAMPLE_PASSES = {
 
 export default function VirtualIdShowcaseSection() {
   const { user, isAuthenticated } = useAuth();
+  const { openRegister } = useAuthModal();
   const [selectedPreset, setSelectedPreset] = useState('college');
   const [qrUrl, setQrUrl] = useState('');
   const [isHovered, setIsHovered] = useState(false);
@@ -304,13 +306,24 @@ export default function VirtualIdShowcaseSection() {
 
             <FadeIn inView delay={0.25}>
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to={isAuthenticated ? '/dashboard/profile' : '/register'}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#171310] text-[#FAF7F2] text-sm font-bold hover:bg-[#2A221B] transition-all shadow-lg shadow-[#171310]/15 group"
-                >
-                  {isAuthenticated ? 'View Your Live ID Card' : 'Claim Your ACE ID'}
-                  <ArrowRight className="w-4 h-4 text-[#FF6B00] group-hover:translate-x-0.5 transition-transform" />
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    to="/dashboard/profile"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#171310] text-[#FAF7F2] text-sm font-bold hover:bg-[#2A221B] transition-all shadow-lg shadow-[#171310]/15 group"
+                  >
+                    View Your Live ID Card
+                    <ArrowRight className="w-4 h-4 text-[#FF6B00] group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openRegister()}
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#171310] text-[#FAF7F2] text-sm font-bold hover:bg-[#2A221B] transition-all shadow-lg shadow-[#171310]/15 group cursor-pointer"
+                  >
+                    Claim Your ACE ID
+                    <ArrowRight className="w-4 h-4 text-[#FF6B00] group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                )}
                 <Link
                   to={`/u/${activePass.username}`}
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white border border-[#DCD2C3] text-sm font-bold text-[#1C1814] hover:border-[#9F8566] transition-all"
