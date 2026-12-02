@@ -14,6 +14,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 // Auth pages
 const LoginPage = lazy(() => import('./pages/auth/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage.jsx'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage.jsx'));
 const OnboardingPage = lazy(() => import('./pages/auth/OnboardingPage.jsx'));
 
 // Dashboard layout + pages
@@ -52,6 +53,8 @@ export default function App() {
           {/* Public */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/u/:username" element={<PublicProfilePage />} />
+          <Route path="/portfolio/:username" element={<PublicProfilePage />} />
+          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
           {/* Guest-only (redirect to /dashboard if logged in) */}
           <Route element={<GuestRoute />}>

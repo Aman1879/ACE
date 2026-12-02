@@ -171,7 +171,7 @@ export default function NotesPage() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Personal Notes</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Personal Notes</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Private notebook for interview preparation, system design sketches, and lecture points.
           </p>
@@ -242,7 +242,7 @@ export default function NotesPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-3 text-xs">
-                  <span className="px-2 py-0.5 rounded-full bg-black/5 text-[#1B1B1B] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-black/5 text-[#1C1814] font-bold">
                     {note.category}
                   </span>
                   <button
@@ -256,9 +256,9 @@ export default function NotesPage() {
                   </button>
                 </div>
 
-                <h3 className="text-base font-bold text-[#1B1B1B] mb-2">{note.title}</h3>
+                <h3 className="text-base font-bold text-[#1C1814] mb-2">{note.title}</h3>
 
-                <p className="text-xs text-[#1B1B1B]/80 leading-relaxed whitespace-pre-wrap line-clamp-5 mb-4 font-normal">
+                <p className="text-xs text-[#1C1814]/80 leading-relaxed whitespace-pre-wrap line-clamp-5 mb-4 font-normal">
                   {note.content}
                 </p>
 
@@ -384,7 +384,7 @@ export default function NotesPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

@@ -162,7 +162,7 @@ export default function InternshipsPage() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Internship Tracker</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Internship Tracker</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Track your corporate internships, research apprenticeships, and application statuses.
           </p>
@@ -243,7 +243,7 @@ export default function InternshipsPage() {
                     <Briefcase className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-[#1B1B1B]">{item.role}</h3>
+                    <h3 className="text-base font-bold text-[#1C1814]">{item.role}</h3>
                     <p className="text-xs font-semibold text-[#6B7280]">{item.company}</p>
                   </div>
                 </div>
@@ -282,10 +282,10 @@ export default function InternshipsPage() {
                 )}
               </div>
 
-              <div className="pt-4 border-t border-[#EAEAEA] flex items-center justify-end gap-2 text-xs mt-3">
+              <div className="pt-4 border-t border-[#E6DFD3] flex items-center justify-end gap-2 text-xs mt-3">
                 <button
                   onClick={() => handleOpenEdit(item)}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 text-[#6B7280] hover:text-[#1B1B1B]"
+                  className="p-1.5 rounded-lg hover:bg-gray-100 text-[#6B7280] hover:text-[#1C1814]"
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
@@ -431,7 +431,7 @@ export default function InternshipsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

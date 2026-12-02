@@ -142,7 +142,7 @@ export default function CertificatesPage() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Certificates Vault</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Certificates Vault</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Store and organize all your verified credentials, cloud certifications, and diplomas.
           </p>
@@ -221,7 +221,7 @@ export default function CertificatesPage() {
                     <Award className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-[#1B1B1B] leading-snug">{cert.name}</h3>
+                    <h3 className="text-base font-bold text-[#1C1814] leading-snug">{cert.name}</h3>
                     <p className="text-xs font-semibold text-[#6B7280]">{cert.issuingOrg}</p>
                   </div>
                 </div>
@@ -244,7 +244,7 @@ export default function CertificatesPage() {
                 )}
               </div>
 
-              <div className="pt-4 border-t border-[#EAEAEA] flex items-center justify-between text-xs mt-4">
+              <div className="pt-4 border-t border-[#E6DFD3] flex items-center justify-between text-xs mt-4">
                 {cert.credentialUrl ? (
                   <a
                     href={cert.credentialUrl}
@@ -262,7 +262,7 @@ export default function CertificatesPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleOpenEdit(cert)}
-                    className="p-1.5 rounded-lg hover:bg-gray-100 text-[#6B7280] hover:text-[#1B1B1B]"
+                    className="p-1.5 rounded-lg hover:bg-gray-100 text-[#6B7280] hover:text-[#1C1814]"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -374,7 +374,7 @@ export default function CertificatesPage() {
           </div>
 
           <div className="pt-2">
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#1B1B1B]">
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#1C1814]">
               <input
                 type="checkbox"
                 checked={formData.isPublic}
@@ -385,7 +385,7 @@ export default function CertificatesPage() {
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

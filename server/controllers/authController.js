@@ -1,12 +1,23 @@
-const { validationResult } = require('express-validator');
+const crypto                  = require('crypto');
+const { validationResult }  = require('express-validator');
 const User                  = require('../models/User');
 const Profile               = require('../models/Profile');
 const Streak                = require('../models/Streak');
+const Achievement           = require('../models/Achievement');
+const EmailVerification     = require('../models/EmailVerification');
 const { generateSlug }      = require('../utils/slugGenerator');
+const {
+  sendVerificationOtpEmail,
+  sendPasswordResetEmail,
+} = require('../utils/emailService');
 const { awardXP, awardTokens, checkBadgeUnlocks } = require('../utils/rewardEngine');
 const { checkAndSyncStreak, getTodayStr } = require('../utils/streakEngine');
+const { ensureUserAceId } = require('../utils/aceIdGenerator');
 const { createNotification }= require('../utils/notificationService');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
+
+const hashOtpCode = (code) =>
+  crypto.createHash('sha256').update(String(code).trim()).digest('hex');
 
 // ─── Helper: send token response ─────────────────────────────────────────────
 const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
@@ -27,7 +38,10 @@ const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
       name:                    user.name,
       email:                   user.email,
       username:                user.username,
+      aceId:                   user.aceId,
       role:                    user.role,
+      studentType:             user.studentType || 'college',
+      emailVerified:           !!user.emailVerified,
       xp:                      user.xp,
       level:                   user.level,
       levelName:               user.levelName,
@@ -39,6 +53,102 @@ const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
   });
 };
 
+// ─── @route  POST /api/auth/send-verification-code ──────────────────────────
+exports.sendVerificationCode = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return errorResponse(res, errors.array()[0]?.msg || 'Valid email is required', 400, errors.array());
+    }
+
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const name = String(req.body.name || '').trim();
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return errorResponse(res, 'An account with this email already exists. Please sign in instead.', 400);
+    }
+
+    const otpCode = String(crypto.randomInt(100000, 1000000));
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await EmailVerification.findOneAndUpdate(
+      { email },
+      {
+        email,
+        codeHash: hashOtpCode(otpCode),
+        expiresAt,
+        verified: false,
+        verificationToken: null,
+        attempts: 0,
+      },
+      { upsert: true, new: true }
+    );
+
+    const emailResult = await sendVerificationOtpEmail({ to: email, name, code: otpCode });
+
+    const payload = {
+      email,
+      expiresInSeconds: 600,
+      deliveryMode: emailResult.deliveryMode,
+      ...(emailResult.previewUrl ? { previewUrl: emailResult.previewUrl } : {}),
+      // In non-SMTP sandbox/dev mode, expose preview OTP clearly so developers can test cleanly
+      ...(emailResult.deliveryMode !== 'smtp' && process.env.NODE_ENV !== 'production'
+        ? { sandboxCode: otpCode }
+        : {}),
+    };
+
+    const msg =
+      emailResult.deliveryMode === 'smtp'
+        ? `Verification code sent to ${email}`
+        : `Verification code generated for ${email} (${emailResult.deliveryMode} mode)`;
+
+    return successResponse(res, payload, msg);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── @route  POST /api/auth/verify-email-code ────────────────────────────────
+exports.verifyEmailCode = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return errorResponse(res, errors.array()[0]?.msg || 'Email and 6-digit code are required', 400, errors.array());
+    }
+
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const code = String(req.body.code || '').trim();
+
+    const record = await EmailVerification.findOne({ email });
+    if (!record) {
+      return errorResponse(res, 'No active verification code found. Please request a new code.', 400);
+    }
+    if (record.expiresAt < new Date()) {
+      return errorResponse(res, 'Verification code has expired. Please request a new code.', 400);
+    }
+    if (record.attempts >= 5) {
+      return errorResponse(res, 'Too many failed attempts. Please request a fresh verification code.', 429);
+    }
+
+    if (hashOtpCode(code) !== record.codeHash) {
+      record.attempts += 1;
+      await record.save();
+      return errorResponse(res, 'Invalid verification code. Please check and try again.', 400);
+    }
+
+    const verificationToken = crypto.randomBytes(24).toString('hex');
+    record.verified = true;
+    record.verificationToken = verificationToken;
+    record.expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+    await record.save();
+
+    return successResponse(res, { email, verified: true, verificationToken }, 'Email verified successfully!');
+  } catch (err) {
+    next(err);
+  }
+};
+
 // ─── @route  POST /api/auth/register ─────────────────────────────────────────
 exports.register = async (req, res, next) => {
   try {
@@ -47,26 +157,83 @@ exports.register = async (req, res, next) => {
       return errorResponse(res, 'Validation failed', 400, errors.array());
     }
 
-    const { name, email, password, college, degree, branch, graduationYear } = req.body;
+    const {
+      name,
+      email,
+      password,
+      verificationToken,
+      studentType = 'college',
+      college,
+      schoolName,
+      grade,
+      board,
+      academicMarks,
+      state,
+      city,
+      degree,
+      branch,
+      graduationYear,
+      initialAchievements,
+    } = req.body;
 
-    const existing = await User.findOne({ email });
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+
+    const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return errorResponse(res, 'An account with this email already exists', 400);
     }
 
+    // Enforce email OTP verification before creating account
+    const verRecord = await EmailVerification.findOne({
+      email: normalizedEmail,
+      verified: true,
+      verificationToken,
+    });
+    if (!verRecord || verRecord.expiresAt < new Date()) {
+      return errorResponse(
+        res,
+        'Please verify your email address using the 6-digit code before registering.',
+        400
+      );
+    }
+
     const username = await generateSlug(name, User);
+    const resolvedStudentType = String(studentType || 'college').trim() || 'college';
+    const isSchool = resolvedStudentType.toLowerCase().includes('school');
+    const resolvedInstitution = isSchool
+      ? String(schoolName || college || '').trim()
+      : String(college || schoolName || '').trim();
+    const resolvedLocation =
+      [city, state].filter(Boolean).join(', ') + (city || state ? ', India' : '');
 
-    const user = await User.create({ name, email, password, username });
+    const user = await User.create({
+      name,
+      email: normalizedEmail,
+      password,
+      username,
+      studentType: resolvedStudentType,
+      emailVerified: true,
+    });
 
-    // Create companion documents with full student identity
+    await ensureUserAceId(user);
+
+    // Create companion Profile with full school/college & location metadata
     const today = getTodayStr();
     await Profile.create({
-      user:           user._id,
-      college:        college || '',
-      degree:         degree || '',
-      branch:         branch || '',
-      graduationYear: graduationYear ? Number(graduationYear) : 2026,
+      user: user._id,
+      studentType: resolvedStudentType,
+      college: resolvedInstitution,
+      grade: isSchool ? String(grade || '') : '',
+      board: isSchool ? String(board || '') : '',
+      academicMarks: String(academicMarks || '').trim(),
+      state: String(state || '').trim(),
+      city: String(city || '').trim(),
+      location: resolvedLocation,
+      degree: isSchool ? `Class ${grade || '6-10'}` : String(degree || ''),
+      branch: isSchool ? String(board || 'School Track') : String(branch || ''),
+      graduationYear: graduationYear ? graduationYear : isSchool ? null : 2026,
     });
+
     await Streak.create({
       user:             user._id,
       currentStreak:    1,
@@ -76,20 +243,46 @@ exports.register = async (req, res, next) => {
       activityLog:      [{ date: today, activities: ['genesis_kit'] }],
     });
 
-    // Welcome rewards (Genesis Welcome Kit: +100 XP, 50 $ACE, Day 1 Streak)
+    // Welcome rewards (Genesis Welcome Kit: +100 XP, 50 ACE Coins, Day 1 Streak)
     await awardXP(user._id, 'welcome');
     await awardTokens(user._id, 'welcome');
+
+    // Save initial academic achievements added during registration cleanly
+    if (Array.isArray(initialAchievements) && initialAchievements.length > 0) {
+      const cleanAchievements = initialAchievements
+        .filter((a) => a && String(a.title || '').trim())
+        .slice(0, 5);
+      for (const ach of cleanAchievements) {
+        await Achievement.create({
+          user: user._id,
+          title: String(ach.title).trim(),
+          category: ach.category || 'Academic',
+          position: String(ach.position || '').trim(),
+          organization: String(ach.organization || resolvedInstitution || '').trim(),
+          description: String(ach.description || '').trim(),
+          date: ach.date ? new Date(ach.date) : new Date(),
+          isPublic: true,
+        });
+        await awardXP(user._id, 'add_achievement');
+        await awardTokens(user._id, 'add_achievement');
+      }
+    }
+
+    // Consume verification token
+    await EmailVerification.deleteOne({ _id: verRecord._id });
 
     // Welcome notification
     await createNotification(
       user._id,
       'welcome',
       'Welcome to ACE! 🎉',
-      `Hey ${user.name}, welcome to the Academic & Career Engine! Start by completing your profile.`,
+      `Hey ${user.name}, welcome to the Academic & Career Engine! Start by exploring your ${
+        isSchool ? 'School Track & Achievements' : 'Dashboard'
+      }.`,
       {}
     );
 
-    // Check badge unlocks (first-step badge)
+    // Check badge unlocks
     await checkBadgeUnlocks(user._id);
 
     // Reload user for updated XP/tokens
@@ -126,6 +319,9 @@ exports.login = async (req, res, next) => {
 
     user.lastLoginAt = new Date();
     await user.save({ validateBeforeSave: false });
+    if (!user.aceId) {
+      await ensureUserAceId(user);
+    }
 
     // Check, continue or reset streak on daily login
     await checkAndSyncStreak(user._id, true);
@@ -150,7 +346,11 @@ exports.logout = (req, res) => {
 exports.getMe = async (req, res, next) => {
   try {
     await checkAndSyncStreak(req.user.id, true);
-    const user    = await User.findById(req.user.id);
+    let user = await User.findById(req.user.id);
+    if (user && !user.aceId) {
+      await ensureUserAceId(user);
+      user = await User.findById(req.user.id);
+    }
     const profile = await Profile.findOne({ user: req.user.id });
     const userObj = user ? user.toObject() : {};
     return successResponse(res, { ...userObj, profile }, 'User fetched successfully');
@@ -162,26 +362,138 @@ exports.getMe = async (req, res, next) => {
 // ─── @route  POST /api/auth/forgot-password ──────────────────────────────────
 exports.forgotPassword = async (req, res, next) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
-    if (!user) {
-      // Security: don't reveal if email exists
-      return successResponse(res, null, 'If an account exists, a password reset email has been sent.');
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return errorResponse(res, errors.array()[0]?.msg || 'Valid email is required', 400, errors.array());
     }
-    // TODO: implement actual email sending with nodemailer
-    console.log(`[forgotPassword] Password reset requested for: ${email}`);
-    return successResponse(res, null, 'If an account exists, a password reset email has been sent.');
+
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      // Security: avoid revealing whether an account exists for unverified inquiries
+      return successResponse(
+        res,
+        { email, expiresInSeconds: 900, deliveryMode: 'smtp' },
+        'If an account exists with this email, a recovery code and reset link have been sent.'
+      );
+    }
+
+    const otpCode = String(crypto.randomInt(100000, 1000000));
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    user.resetPasswordOtpHash = hashOtpCode(otpCode);
+    user.resetPasswordTokenHash = hashOtpCode(resetToken);
+    user.resetPasswordExpiresAt = expiresAt;
+    user.resetPasswordAttempts = 0;
+    await user.save({ validateBeforeSave: false });
+
+    const clientBaseUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const resetUrl = `${clientBaseUrl}/reset-password/${resetToken}`;
+
+    const emailResult = await sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      code: otpCode,
+      resetUrl,
+    });
+
+    const payload = {
+      email: user.email,
+      expiresInSeconds: 900,
+      deliveryMode: emailResult.deliveryMode,
+      ...(emailResult.previewUrl ? { previewUrl: emailResult.previewUrl } : {}),
+      ...(emailResult.deliveryMode !== 'smtp' && process.env.NODE_ENV !== 'production'
+        ? { sandboxCode: otpCode }
+        : {}),
+    };
+
+    const msg =
+      emailResult.deliveryMode === 'smtp'
+        ? `If an account exists with this email, a recovery code and reset link have been sent.`
+        : `Recovery code generated for ${user.email}`;
+
+    return successResponse(res, payload, msg);
   } catch (err) {
     next(err);
   }
 };
 
-// ─── @route  PUT /api/auth/reset-password ────────────────────────────────────
+// Helper to apply a new password and clear reset fields cleanly
+const applyPasswordReset = async (user, newPassword) => {
+  user.password = newPassword;
+  user.resetPasswordOtpHash = undefined;
+  user.resetPasswordTokenHash = undefined;
+  user.resetPasswordExpiresAt = undefined;
+  user.resetPasswordAttempts = 0;
+  await user.save();
+};
+
+// ─── @route  POST /api/auth/reset-password-otp ────────────────────────────────
+exports.resetPasswordWithOtp = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return errorResponse(res, errors.array()[0]?.msg || 'Valid inputs required', 400, errors.array());
+    }
+
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const code = String(req.body.code || '').trim();
+    const { newPassword } = req.body;
+
+    const user = await User.findOne({ email }).select(
+      '+password +resetPasswordOtpHash +resetPasswordExpiresAt +resetPasswordAttempts'
+    );
+
+    if (!user || !user.resetPasswordOtpHash || !user.resetPasswordExpiresAt) {
+      return errorResponse(res, 'No active password reset request found. Please request a new code.', 400);
+    }
+
+    if (user.resetPasswordExpiresAt < new Date()) {
+      return errorResponse(res, 'Your recovery code has expired. Please request a fresh one.', 400);
+    }
+
+    if ((user.resetPasswordAttempts || 0) >= 5) {
+      return errorResponse(res, 'Too many invalid attempts. Please request a fresh recovery code.', 429);
+    }
+
+    if (hashOtpCode(code) !== user.resetPasswordOtpHash) {
+      user.resetPasswordAttempts = (user.resetPasswordAttempts || 0) + 1;
+      await user.save({ validateBeforeSave: false });
+      return errorResponse(res, 'Invalid recovery code. Please check and try again.', 400);
+    }
+
+    await applyPasswordReset(user, newPassword);
+    return successResponse(res, null, 'Password updated successfully! You can now sign in with your new password.');
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── @route  PUT /api/auth/reset-password/:token ─────────────────────────────
 exports.resetPassword = async (req, res, next) => {
   try {
-    // TODO: implement token-based reset
-    console.log('[resetPassword] stub – token:', req.params.token);
-    return successResponse(res, null, 'Password reset stub – not yet implemented');
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return errorResponse(res, errors.array()[0]?.msg || 'New password must be at least 6 characters', 400, errors.array());
+    }
+
+    const rawToken = String(req.params.token || '').trim();
+    const tokenHash = hashOtpCode(rawToken);
+    const { newPassword } = req.body;
+
+    const user = await User.findOne({
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpiresAt: { $gt: new Date() },
+    }).select('+password +resetPasswordTokenHash +resetPasswordExpiresAt');
+
+    if (!user) {
+      return errorResponse(res, 'This password reset link is invalid or has expired. Please request a new one.', 400);
+    }
+
+    await applyPasswordReset(user, newPassword);
+    return successResponse(res, null, 'Password updated successfully! You can now sign in with your new password.');
   } catch (err) {
     next(err);
   }

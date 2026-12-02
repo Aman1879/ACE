@@ -1,174 +1,160 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Flame, Trophy, Star, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useAuth } from '../../context/AuthContext';
+import WorkspacePhotoStage from '../../components/landing/WorkspacePhotoStage';
+import heroWorkspace8k from '../../assets/hero-workspace-8k.webp';
+
+const HERO_EASE = [0.22, 1, 0.36, 1];
 
 export default function HeroSection() {
+  const { isAuthenticated } = useAuth();
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [lampOn, setLampOn] = useState(false);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    // Ultra-subtle cinematic room drift matching reference serenity
+    setParallax({ x: -nx * 10, y: -ny * 7 });
+  };
+
+  const handleExploreClick = (e) => {
+    e.preventDefault();
+    const el = document.getElementById('discover');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-      {/* Decorative Background Elements */}
-      <div className="absolute top-1/4 -right-20 w-96 h-96 bg-[#F3FBF3] rounded-full blur-3xl -z-10 opacity-70" />
-      <div className="absolute top-1/3 -left-20 w-96 h-96 bg-[#FFF1E6] rounded-full blur-3xl -z-10 opacity-70" />
+    <section
+      id="hero"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => {
+        setParallax({ x: 0, y: 0 });
+        setLampOn(false);
+      }}
+      className="relative w-full min-h-screen lg:h-screen lg:min-h-[680px] lg:max-h-[1080px] overflow-hidden bg-[#1D1814] text-white flex flex-col justify-between pt-20 lg:pt-0"
+    >
+      {/* ─── DESKTOP LAYER: Exact Reference Room + Interactive Hanging Lamp & Laptop ─────── */}
+      <div className="hidden lg:block absolute inset-0 z-10">
+        <WorkspacePhotoStage
+          mode="cover"
+          parallaxX={parallax.x}
+          parallaxY={parallax.y}
+          lampOn={lampOn}
+          onLampHoverStart={() => setLampOn(true)}
+          onLampHoverEnd={() => setLampOn(false)}
+          onLampToggle={() => setLampOn((prev) => !prev)}
+        />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            {/* Small Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFF1E6] border border-[#FFD9B3] text-xs font-bold text-[#FF6B00] shadow-sm">
-              <Sparkles className="w-4 h-4" />
-              <span>All-in-One Student Academic & Career Platform</span>
-            </div>
+        {/* Delicate left vignette matching the reference chiaroscuro wall depth */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(16,13,10,0.42) 0%, rgba(16,13,10,0.16) 35%, transparent 58%)',
+          }}
+        />
+      </div>
 
-            {/* Main Headline */}
-            <h1 className="heading-xl text-[#1B1B1B] font-extrabold tracking-tight">
-              Everything a Student Needs.{' '}
-              <span className="text-gradient-orange">All in One Place.</span>
-            </h1>
+      {/* ─── MOBILE / TABLET WALL BACKDROP ABOVE STACKED ROOM VISUAL ─────────── */}
+      <div className="lg:hidden absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <img
+          src={heroWorkspace8k}
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover opacity-20 blur-md scale-110"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, #211C17 0%, #1C1713 55%, #16120F 100%)',
+          }}
+        />
+      </div>
 
-            {/* Supporting Description */}
-            <p className="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              ACE brings your academic achievements, projects, certificates, coding progress,
-              internships, resumes, skills, and placement activities into one intelligent, unified
-              ecosystem.
-            </p>
+      {/* ─── FOREGROUND EDITORIAL COPY (LEFT COLUMN matching Reference Layout) ─ */}
+      <div className="relative z-20 pointer-events-none flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-10 flex flex-col justify-center lg:pt-8">
+        <div className="pointer-events-auto max-w-xl lg:max-w-[420px] xl:max-w-[505px] py-6 sm:py-8 lg:py-0 space-y-5">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.24, ease: HERO_EASE }}
+            className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.26em] text-[#D7B58B]"
+          >
+            ACADEMIC &amp; CAREER ENGINE
+          </motion.div>
 
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-              <Link to="/register" className="btn-primary btn-lg w-full sm:w-auto shadow-orange">
-                Get Started Free
-                <ArrowRight className="w-5 h-5 ml-1" />
-              </Link>
-              <Link to="/login" className="btn-secondary btn-lg w-full sm:w-auto">
-                Explore Dashboard
-              </Link>
-            </div>
+          <h1 className="font-serif font-semibold text-[2.15rem] sm:text-[3.1rem] lg:text-[3.15rem] xl:text-[3.65rem] text-[#F7F4EE] leading-[1.09] tracking-[-0.015em]">
+            {['Your Journey.', 'Your Growth.', 'Your Future.'].map((line, i) => (
+              <motion.span
+                key={line}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.72, delay: 0.36 + i * 0.13, ease: HERO_EASE }}
+                className="block sm:whitespace-nowrap"
+              >
+                {line}
+              </motion.span>
+            ))}
+          </h1>
 
-            {/* Trust Note */}
-            <div className="pt-4 flex items-center justify-center lg:justify-start gap-6 text-xs text-[#6B7280]">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#57C76F]" />
-                <span className="font-semibold text-[#1B1B1B]">100% Free for Students</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#57C76F]" />
-                <span className="font-semibold text-[#1B1B1B]">Public Shareable Portfolio</span>
-              </div>
-            </div>
-          </div>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.78, ease: HERO_EASE }}
+            className="text-sm sm:text-[15px] text-[#C8C0B6] leading-[1.7] max-w-md font-normal"
+          >
+            One unified platform to manage your academic achievements, track coding progress, build
+            your portfolio and take control of your career journey.
+          </motion.p>
 
-          {/* Right Column: Visual Product Illustration */}
-          <div className="lg:col-span-5 relative flex justify-center">
-            {/* Main Mockup Card */}
-            <div className="w-full max-w-md bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl p-6 relative z-10">
-              {/* Card Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-[#EAEAEA] mb-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#57C76F] text-white flex items-center justify-center font-bold">
-                    A
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-[#1B1B1B]">Student Dashboard</h4>
-                    <p className="text-[11px] text-[#6B7280]">Aman Kumar · CS Engineering</p>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#F3FBF3] text-[#57C76F] text-xs font-bold">
-                  Active
-                </span>
-              </div>
+          {/* Reference Button Styling: Warm Architectural Taupe Fill + 1px Bordered Button */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.96, ease: HERO_EASE }}
+            className="flex flex-wrap items-center gap-4 pt-2"
+          >
+            <a
+              href="#discover"
+              onClick={handleExploreClick}
+              className="inline-flex items-center justify-center min-w-[154px] px-7 py-3 rounded-[6px] bg-[#9F8566] hover:bg-[#B19676] text-[#FBF9F5] text-xs sm:text-[13px] font-semibold tracking-wide shadow-[0_10px_28px_rgba(0,0,0,0.34)] hover:-translate-y-0.5 transition-all duration-300"
+            >
+              Explore ACE
+            </a>
+            <Link
+              to={isAuthenticated ? '/dashboard' : '/register'}
+              className="inline-flex items-center justify-center min-w-[154px] px-7 py-3 rounded-[6px] border border-[#D5CEC4]/75 hover:border-white bg-transparent hover:bg-white/[0.08] text-[#F7F4EE] text-xs sm:text-[13px] font-semibold tracking-wide hover:-translate-y-0.5 transition-all duration-300"
+            >
+              Get Started
+            </Link>
+          </motion.div>
+        </div>
+      </div>
 
-              {/* Stats Row */}
-              <div className="grid grid-cols-3 gap-3 mb-5">
-                <div className="p-3 bg-[#FFF1E6] rounded-2xl text-center">
-                  <div className="flex items-center justify-center gap-1 text-[#FF6B00] mb-0.5">
-                    <Flame className="w-4 h-4 fill-[#FF6B00]" />
-                    <span className="text-base font-extrabold">27</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-[#6B7280] uppercase">Day Streak</span>
-                </div>
-
-                <div className="p-3 bg-[#F3FBF3] rounded-2xl text-center">
-                  <div className="flex items-center justify-center gap-1 text-[#57C76F] mb-0.5">
-                    <Star className="w-4 h-4 fill-[#57C76F]" />
-                    <span className="text-base font-extrabold">Lvl 8</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-[#6B7280] uppercase">Developer</span>
-                </div>
-
-                <div className="p-3 bg-[#EFF6FF] rounded-2xl text-center">
-                  <div className="flex items-center justify-center gap-1 text-[#2563EB] mb-0.5">
-                    <Trophy className="w-4 h-4" />
-                    <span className="text-base font-extrabold">1,450</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-[#6B7280] uppercase">Total XP</span>
-                </div>
-              </div>
-
-              {/* Mini Activity Chart Mock */}
-              <div className="bg-[#FFFDF8] border border-[#EAEAEA] rounded-2xl p-4 mb-5">
-                <div className="flex justify-between items-center text-xs font-bold mb-3">
-                  <span className="text-[#1B1B1B]">Weekly Coding & Activity</span>
-                  <span className="text-[#57C76F]">+24% growth</span>
-                </div>
-                <div className="flex items-end justify-between gap-2 h-20 pt-2">
-                  {[45, 75, 60, 90, 80, 100, 85].map((h, i) => (
-                    <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                      <div
-                        className={`w-full rounded-t-lg transition-all ${
-                          i === 5 ? 'bg-[#FF6B00]' : 'bg-[#57C76F]'
-                        }`}
-                        style={{ height: `${h}%` }}
-                      />
-                      <span className="text-[9px] text-[#6B7280]">
-                        {['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Recent Accomplishments */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 text-xs">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#FF6B00]" />
-                    <span className="font-semibold text-[#1B1B1B]">Smart AI Resume Generator</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-[#57C76F]">+30 XP</span>
-                </div>
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 text-xs">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#57C76F]" />
-                    <span className="font-semibold text-[#1B1B1B]">AWS Cloud Practitioner Cert</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-[#57C76F]">+25 XP</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Floating Decorative Chips */}
-            <div className="absolute -top-4 -left-6 z-20 bg-white shadow-xl rounded-2xl border border-[#EAEAEA] px-4 py-2.5 flex items-center gap-2.5 animate-bounce-slow">
-              <div className="w-8 h-8 rounded-xl bg-[#FFF1E6] text-[#FF6B00] flex items-center justify-center font-bold">
-                🔥
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[#1B1B1B]">27 Day Streak</p>
-                <p className="text-[10px] text-[#6B7280]">Keep going!</p>
-              </div>
-            </div>
-
-            <div className="absolute -bottom-6 -right-6 z-20 bg-white shadow-xl rounded-2xl border border-[#EAEAEA] px-4 py-2.5 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#F3FBF3] text-[#57C76F] flex items-center justify-center font-bold">
-                ⭐
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[#1B1B1B]">+50 ACE Tokens</p>
-                <p className="text-[10px] text-[#6B7280]">Store balance updated</p>
-              </div>
-            </div>
-          </div>
+      {/* ─── MOBILE / TABLET REFERENCE ROOM + LAPTOP VISUAL ──────────────────── */}
+      <div className="lg:hidden relative z-10 w-full overflow-hidden">
+        <div
+          className="absolute inset-x-0 top-0 h-10 z-20 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, #191511 0%, rgba(25,21,17,0.45) 55%, transparent 100%)',
+          }}
+        />
+        {/* Frame cleanly on compact phones so basket, pendant lamp, round table + ACE laptop & armchair remain prominent */}
+        <div className="w-[152%] -ml-[46%] sm:w-full sm:ml-0">
+          <WorkspacePhotoStage
+            mode="contained"
+            lampOn={lampOn}
+            onLampHoverStart={() => setLampOn(true)}
+            onLampHoverEnd={() => setLampOn(false)}
+            onLampToggle={() => setLampOn((prev) => !prev)}
+          />
         </div>
       </div>
     </section>
   );
 }
-

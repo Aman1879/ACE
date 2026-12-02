@@ -10,8 +10,22 @@ exports.allowedDocTypes   = allowedDocTypes;
 
 // ─── Build storage dynamically ───────────────────────────────────────────────
 
+const hasValidCloudinaryConfig = () => {
+  const name = String(process.env.CLOUDINARY_CLOUD_NAME || '').trim();
+  const key = String(process.env.CLOUDINARY_API_KEY || '').trim();
+  const secret = String(process.env.CLOUDINARY_API_SECRET || '').trim();
+  return (
+    name &&
+    key &&
+    secret &&
+    !name.startsWith('your_') &&
+    !key.startsWith('your_') &&
+    !secret.startsWith('your_')
+  );
+};
+
 const buildStorage = (folder) => {
-  if (process.env.CLOUDINARY_CLOUD_NAME) {
+  if (hasValidCloudinaryConfig()) {
     // Cloudinary storage
     const cloudinary              = require('cloudinary').v2;
     const { CloudinaryStorage }   = require('multer-storage-cloudinary');

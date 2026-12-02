@@ -2,6 +2,7 @@ const User    = require('../models/User');
 const Profile = require('../models/Profile');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { awardXP, awardTokens } = require('../utils/rewardEngine');
+const { ensureUserAceId } = require('../utils/aceIdGenerator');
 
 // ─── Profile completion fields + weights ─────────────────────────────────────
 const COMPLETION_FIELDS = [
@@ -28,11 +29,16 @@ exports.getMyProfile = async (req, res, next) => {
     await checkBadgeUnlocks(req.user.id);
 
     const UserBadge = require('../models/UserBadge');
-    const [user, profile, userBadges] = await Promise.all([
+    let [user, profile, userBadges] = await Promise.all([
       User.findById(req.user.id),
       Profile.findOne({ user: req.user.id }),
       UserBadge.find({ user: req.user.id }).populate('badge').sort({ earnedAt: -1 }).lean(),
     ]);
+
+    if (user && !user.aceId) {
+      await ensureUserAceId(user);
+      user = await User.findById(req.user.id);
+    }
 
     const badges = userBadges
       .filter((ub) => ub.badge && ub.badge.isActive)
@@ -52,7 +58,8 @@ exports.getMyProfile = async (req, res, next) => {
 exports.updateMyProfile = async (req, res, next) => {
   try {
     const allowedFields = [
-      'bio', 'phone', 'college', 'degree', 'branch', 'graduationYear',
+      'avatar', 'bio', 'phone', 'studentType', 'college', 'grade', 'board', 'academicMarks',
+      'state', 'city', 'degree', 'branch', 'graduationYear',
       'skills', 'careerInterests', 'github', 'linkedin', 'portfolio', 'twitter',
       'timezone', 'isPublic', 'location',
       'showProjects', 'showCertificates', 'showAchievements',
@@ -103,7 +110,10 @@ exports.uploadAvatar = async (req, res, next) => {
       return errorResponse(res, 'No file uploaded', 400);
     }
 
-    const fileUrl = req.file.path || req.file.location || req.file.filename;
+    const rawPath = req.file.location || req.file.path || '';
+    const fileUrl = /^https?:\/\//i.test(rawPath)
+      ? rawPath
+      : `/uploads/avatars/${req.file.filename}`;
 
     const profile = await Profile.findOneAndUpdate(
       { user: req.user.id },
@@ -113,12 +123,16 @@ exports.uploadAvatar = async (req, res, next) => {
 
     // Recalculate completion
     const { percent } = calcCompletion(profile);
-    await User.findByIdAndUpdate(req.user.id, {
-      profileCompletionPercent: percent,
-      profileCompleted:         percent === 100,
-    });
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        profileCompletionPercent: percent,
+        profileCompleted:         percent === 100,
+      },
+      { new: true }
+    );
 
-    return successResponse(res, { avatar: fileUrl }, 'Avatar uploaded successfully');
+    return successResponse(res, { avatar: fileUrl, profile, user }, 'Avatar uploaded successfully');
   } catch (err) {
     next(err);
   }

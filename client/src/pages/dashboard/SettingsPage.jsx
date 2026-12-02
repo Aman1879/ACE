@@ -56,7 +56,7 @@ export default function SettingsPage() {
     <div className="space-y-6 max-w-4xl">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Account Settings</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Account Settings</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Manage your credentials, notification preferences, and account security.
           </p>
@@ -65,17 +65,17 @@ export default function SettingsPage() {
 
       {/* Account Info */}
       <div className="card p-6 sm:p-8 space-y-4">
-        <h3 className="text-base font-bold text-[#1B1B1B] pb-3 border-b border-[#EAEAEA]">
+        <h3 className="text-base font-bold text-[#1C1814] pb-3 border-b border-[#E6DFD3]">
           Account Overview
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <span className="text-[#6B7280] block mb-1">Email Address</span>
-            <span className="font-bold text-[#1B1B1B] text-sm">{user?.email}</span>
+            <span className="font-bold text-[#1C1814] text-sm">{user?.email}</span>
           </div>
           <div>
             <span className="text-[#6B7280] block mb-1">Username / Slug</span>
-            <span className="font-bold text-[#1B1B1B] text-sm">@{user?.username}</span>
+            <span className="font-bold text-[#1C1814] text-sm">@{user?.username}</span>
           </div>
           <div>
             <span className="text-[#6B7280] block mb-1">Account Role</span>
@@ -90,7 +90,7 @@ export default function SettingsPage() {
 
       {/* Change Password */}
       <div className="card p-6 sm:p-8">
-        <h3 className="text-base font-bold text-[#1B1B1B] pb-3 border-b border-[#EAEAEA] mb-6 flex items-center gap-2">
+        <h3 className="text-base font-bold text-[#1C1814] pb-3 border-b border-[#E6DFD3] mb-6 flex items-center gap-2">
           <KeyRound className="w-5 h-5 text-[#FF6B00]" />
           Change Password
         </h3>
@@ -184,7 +184,7 @@ export default function SettingsPage() {
             Are you sure you want to delete your ACE student account? All your earned XP, streak
             records, badges, and public portfolio will be permanently deleted.
           </p>
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               onClick={() => setIsDeleteModalOpen(false)}
               className="btn-secondary !py-2.5 !px-5 !text-sm"

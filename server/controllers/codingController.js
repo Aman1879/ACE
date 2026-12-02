@@ -91,7 +91,7 @@ exports.createCodingProfile = async (req, res, next) => {
     return successResponse(
       res,
       item,
-      `Real-time ${normPlatform} verified! +50 XP & +15 $ACE credited to your student wallet.`,
+      `Real-time ${normPlatform} verified! +50 XP & +15 ACE Coins credited to your student wallet.`,
       201
     );
   } catch (err) { next(err); }

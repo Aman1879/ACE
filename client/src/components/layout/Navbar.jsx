@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import BrandLogo from '../common/BrandLogo';
+
+const NAV_EASE = [0.22, 1, 0.36, 1];
 
 export default function Navbar() {
   const { isAuthenticated } = useAuth();
@@ -11,132 +15,175 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 36);
     };
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const navLinks = [
-    { label: 'Home', href: '#' },
+    { label: 'Home', href: '#hero' },
     { label: 'Features', href: '#features' },
     { label: 'How It Works', href: '#how-it-works' },
+    { label: 'Gamification', href: '#gamification' },
     { label: 'ACE Store', href: '#store' },
-    { label: 'About', href: '#about' },
   ];
+
+  const handleNavClick = (e, href) => {
+    setMobileMenuOpen(false);
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      if (href === '#hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const el = document.querySelector(href);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled
-          ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-[#EAEAEA]'
+          ? 'bg-[#171310]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.35)]'
           : 'bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#FF6B00] to-[#FF8C1A] flex items-center justify-center text-white font-extrabold text-xl shadow-orange transition-transform duration-200 group-hover:scale-105">
-            A
-          </div>
-          <div>
-            <span className="font-extrabold text-xl tracking-tight text-[#1B1B1B]">ACE</span>
-            <span className="block text-[10px] font-semibold tracking-wider text-[#6B7280] uppercase -mt-1">
-              Academic & Career Engine
-            </span>
-          </div>
-        </Link>
-
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-sm font-semibold text-[#6B7280] hover:text-[#FF6B00] transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        {/* Right Action Buttons */}
-        <div className="hidden md:flex items-center gap-3">
-          {isAuthenticated ? (
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="btn-primary !py-2.5 !px-5 !text-sm flex items-center gap-2"
-            >
-              Go to Dashboard
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <>
-              <Link to="/login" className="btn-secondary !py-2.5 !px-5 !text-sm">
-                Login
-              </Link>
-              <Link to="/register" className="btn-primary !py-2.5 !px-5 !text-sm">
-                Register Free
-              </Link>
-            </>
-          )}
-        </div>
-
-        {/* Mobile Hamburger */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-xl text-[#1B1B1B] hover:bg-gray-100 transition-colors"
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 h-20 flex items-center justify-between">
+        {/* Left: Minimal Architectural Brand Logo visible from frame 0 */}
+        <motion.div
+          initial={{ opacity: 0, x: -6 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.55, delay: 0.06, ease: NAV_EASE }}
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
+          <Link to="/" className="flex items-center group">
+            <BrandLogo
+              variant="horizontal"
+              theme="dark"
+              size="sm"
+              className="transition-transform duration-300 group-hover:scale-105"
+            />
+          </Link>
+        </motion.div>
 
-      {/* Mobile Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-[#EAEAEA] px-4 pt-2 pb-6 shadow-lg animate-in slide-in-from-top-2">
-          <nav className="flex flex-col gap-3 py-3">
-            {navLinks.map((link) => (
-              <a
+        {/* Center/Right: Staggered Left-to-Right Sequential Link Reveal matching reference video */}
+        <div className="hidden md:flex items-center gap-8 lg:gap-10">
+          <nav className="flex items-center gap-7 lg:gap-9">
+            {navLinks.map((link, idx) => (
+              <motion.a
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-base font-semibold text-[#1B1B1B] py-2 px-3 rounded-lg hover:bg-gray-50"
+                onClick={(e) => handleNavClick(e, link.href)}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.45, delay: 0.16 + idx * 0.13, ease: NAV_EASE }}
+                className="relative text-[13px] font-medium tracking-wide text-[#E5DFD6] hover:text-white transition-colors py-1 group"
               >
-                {link.label}
-              </a>
+                <span>{link.label}</span>
+                <span className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#C8AD8B] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+              </motion.a>
             ))}
           </nav>
-          <div className="flex flex-col gap-2 pt-3 border-t border-[#EAEAEA]">
+
+          {/* Right Auth Action matching minimal lightweight navbar typography */}
+          <motion.div
+            initial={{ opacity: 0, x: -6 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.45, delay: 0.85, ease: NAV_EASE }}
+            className="flex items-center gap-5 pl-2 border-l border-white/15"
+          >
             {isAuthenticated ? (
-              <Link
-                to="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="btn-primary text-center w-full"
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#9F8566] hover:bg-[#B19676] text-[#FBF9F5] text-xs font-semibold tracking-wide transition-all duration-300"
               >
-                Go to Dashboard
-              </Link>
+                <span>Go to Dashboard</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             ) : (
               <>
                 <Link
                   to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="btn-secondary text-center w-full"
+                  className="text-[13px] font-medium text-[#E5DFD6] hover:text-white transition-colors py-1"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="btn-primary text-center w-full"
+                  className="inline-flex items-center px-4 py-1.5 rounded-[6px] border border-[#D5CEC4]/65 hover:border-white hover:bg-white/[0.08] text-[#F7F4EE] text-xs font-semibold tracking-wide transition-all duration-300"
                 >
-                  Register Free
+                  Get Started
                 </Link>
               </>
             )}
-          </div>
+          </motion.div>
         </div>
-      )}
+
+        {/* Mobile Hamburger */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-[#F6F3ED] hover:bg-white/15 transition-colors"
+          aria-label="Toggle Menu"
+        >
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {/* Mobile Menu Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.28, ease: NAV_EASE }}
+            className="md:hidden bg-[#171310]/95 backdrop-blur-2xl border-b border-white/10 px-5 overflow-hidden shadow-2xl"
+          >
+            <nav className="flex flex-col gap-1 py-4">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href)}
+                  className="text-sm font-medium text-[#E5E0D8] py-2.5 px-3 rounded-xl hover:bg-white/10 hover:text-white transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+            <div className="flex flex-col gap-2.5 pb-6 pt-3 border-t border-white/10">
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-3 rounded-[6px] bg-[#9F8566] text-[#FBF9F5] text-center text-xs font-semibold"
+                >
+                  Go to Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-[6px] border border-white/25 text-white text-center text-xs font-semibold"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-[6px] bg-[#9F8566] text-[#FBF9F5] text-center text-xs font-semibold"
+                  >
+                    Get Started Free
+                  </Link>
+                </>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
-

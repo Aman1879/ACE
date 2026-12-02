@@ -55,7 +55,7 @@ export default function ResumePage() {
   };
 
   return (
-    <div className="space-y-6 pb-12 font-sans text-[#1B1B1B]">
+    <div className="space-y-6 pb-12 font-sans text-[#1C1814]">
       {/* ─── Breadcrumb & Header ────────────────────────────────────────────── */}
       <div>
         <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">
@@ -65,7 +65,7 @@ export default function ResumePage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2.5">
-              <h1 className="text-2xl lg:text-3xl font-black text-[#1B1B1B] tracking-tight">
+              <h1 className="font-serif text-3xl lg:text-4xl font-semibold text-[#1C1814] tracking-tight">
                 Intelligent ATS Resume Engine
               </h1>
               <span className="px-2.5 py-1 rounded-full bg-[#F3FBF3] border border-[#57C76F]/30 text-emerald-700 text-xs font-bold flex items-center space-x-1">
@@ -83,7 +83,7 @@ export default function ResumePage() {
             <div className="relative">
               <button
                 type="button"
-                className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 flex items-center space-x-2 shadow-2xs hover:bg-gray-50"
+                className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 flex items-center space-x-2 shadow-sm hover:bg-gray-50"
               >
                 <span className="text-gray-400 font-normal">Target Profile:</span>
                 <span>Backend &amp; Distributed Systems (v2.4)</span>
@@ -94,7 +94,7 @@ export default function ResumePage() {
             <button
               type="button"
               onClick={handleScanJD}
-              className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center space-x-1.5 transition-colors shadow-2xs"
+              className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center space-x-1.5 transition-colors shadow-sm"
             >
               <Search className="w-3.5 h-3.5 text-gray-500" />
               <span>Scan Target JD</span>
@@ -103,7 +103,7 @@ export default function ResumePage() {
             <button
               type="button"
               onClick={handleExportLatex}
-              className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center space-x-1.5 transition-colors shadow-2xs"
+              className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center space-x-1.5 transition-colors shadow-sm"
             >
               <Code2 className="w-3.5 h-3.5 text-gray-500" />
               <span>Export LaTeX</span>
@@ -122,7 +122,7 @@ export default function ResumePage() {
       </div>
 
       {/* ─── ATS Score Banner ───────────────────────────────────────────────── */}
-      <div className="bg-white rounded-3xl border border-[#EAEAEA] p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-3xl border border-[#E6DFD3] p-6 shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-center space-x-5">
             {/* Score Ring */}
@@ -265,7 +265,7 @@ export default function ResumePage() {
           </div>
 
           {/* ATS Template Presets */}
-          <div className="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E6DFD3] p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-900">ATS Template Presets</span>
               <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -349,7 +349,7 @@ export default function ResumePage() {
           </div>
 
           {/* Automated ACE Data Feeds */}
-          <div className="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E6DFD3] p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-900">Automated ACE Data Feeds</span>
               <span className="px-2 py-0.5 rounded-full bg-[#F3FBF3] text-emerald-700 text-[10px] font-bold border border-[#57C76F]/30">
@@ -403,7 +403,7 @@ export default function ResumePage() {
           </div>
 
           {/* Experience & Internships Form Section */}
-          <div className="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E6DFD3] p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-900">Experience &amp; Internships</span>
               <button
@@ -454,7 +454,7 @@ export default function ResumePage() {
           </div>
 
           {/* Featured Projects Form Section */}
-          <div className="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E6DFD3] p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-900">Featured Projects</span>
               <span className="text-xs text-gray-400">2 Active in ATS view</span>
@@ -727,7 +727,7 @@ export default function ResumePage() {
           </div>
 
           {/* ATS Parser Status bottom bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-white border border-[#EAEAEA] text-xs shadow-2xs gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-white border border-[#E6DFD3] text-xs shadow-sm gap-2">
             <div className="flex items-center space-x-2 text-emerald-700 font-medium">
               <Check className="w-4 h-4 text-[#57C76F] stroke-[3]" />
               <span>ATS Parser Preview: 0 formatting hazards detected. Text is pure selectable Unicode.</span>

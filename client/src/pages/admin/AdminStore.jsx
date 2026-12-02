@@ -113,7 +113,7 @@ export default function AdminStore() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Store Inventory</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Store Inventory</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Create and manage redeemable merchandise, subscriptions, and platform themes.
           </p>
@@ -127,7 +127,7 @@ export default function AdminStore() {
       <div className="card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FFFDF8] border-b border-[#EAEAEA] text-[#6B7280] uppercase font-bold">
+            <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3] text-[#6B7280] uppercase font-bold">
               <tr>
                 <th className="p-4">Product Name</th>
                 <th className="p-4">Category</th>
@@ -137,10 +137,25 @@ export default function AdminStore() {
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]">
+            <tbody className="divide-y divide-[#E6DFD3]">
               {products.map((p) => (
-                <tr key={p._id} className="hover:bg-gray-50/50">
-                  <td className="p-4 font-bold text-[#1B1B1B] text-sm">{p.name}</td>
+                <tr key={p._id} className="hover:bg-[#FAF7F2]/60">
+                  <td className="p-4">
+                    <div className="flex items-center gap-3">
+                      {p.image ? (
+                        <img
+                          src={p.image}
+                          alt={p.name}
+                          className="w-10 h-10 rounded-lg object-cover border border-[#E6DFD3] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-[#FAF7F2] border border-[#E6DFD3] flex items-center justify-center text-sm shrink-0">
+                          📦
+                        </div>
+                      )}
+                      <span className="font-bold text-[#1C1814] text-sm">{p.name}</span>
+                    </div>
+                  </td>
                   <td className="p-4">
                     <span className="px-2 py-0.5 rounded-full bg-[#FFF1E6] text-[#FF6B00] font-bold text-[10px]">
                       {p.category}
@@ -229,12 +244,12 @@ export default function AdminStore() {
               />
             </div>
             <div>
-              <label className="label">Image URL</label>
+              <label className="label">Image Path or URL</label>
               <input
-                type="url"
+                type="text"
                 value={formData.image}
                 onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                placeholder="https://..."
+                placeholder="/store/ace-white-tshirt.webp or https://..."
                 className="input-field"
               />
             </div>
@@ -250,7 +265,7 @@ export default function AdminStore() {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

@@ -28,9 +28,24 @@ const userSchema = new mongoose.Schema(
       enum:    ['student', 'admin'],
       default: 'student',
     },
+    studentType: {
+      type:    String,
+      trim:    true,
+      default: 'college',
+    },
+    emailVerified: {
+      type:    Boolean,
+      default: false,
+    },
     username: {
       type:   String,
       unique: true,
+      trim:   true,
+    },
+    aceId: {
+      type:   String,
+      unique: true,
+      sparse: true,
       trim:   true,
     },
     isActive: {
@@ -71,6 +86,23 @@ const userSchema = new mongoose.Schema(
     profileCompletionPercent: {
       type:    Number,
       default: 0,
+    },
+    resetPasswordOtpHash: {
+      type:   String,
+      select: false,
+    },
+    resetPasswordTokenHash: {
+      type:   String,
+      select: false,
+    },
+    resetPasswordExpiresAt: {
+      type:   Date,
+      select: false,
+    },
+    resetPasswordAttempts: {
+      type:    Number,
+      default: 0,
+      select:  false,
     },
   },
   { timestamps: true }

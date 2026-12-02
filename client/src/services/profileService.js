@@ -6,4 +6,6 @@ export const uploadAvatar = (formData) =>
     headers: { 'Content-Type': 'multipart/form-data' },
   });
 export const getPublicProfile = (username) => api.get(`/public/users/${username}`);
+export const sendPortfolioContact = (username, data) =>
+  api.post(`/public/users/${username}/contact`, data);
 

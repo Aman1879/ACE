@@ -94,6 +94,50 @@ const defaultBadges = [
 // ─── Default Store Products ──────────────────────────────────────────────────
 const defaultProducts = [
   {
+    name:        'ACE Official White T-Shirt',
+    description: '240 GSM organic chalk-white cotton crewneck featuring the signature obsidian-gold ACE chest emblem.',
+    category:    'Physical',
+    image:       '/store/ace-white-tshirt.webp',
+    tokenPrice:  1000,
+    stock:       75,
+    details:     'Heavyweight combed cotton tee with reinforced collar ribbing and woven hem tag. Ships to your saved address.',
+    tags:        ['tshirt', 'apparel', 'physical', 'merch'],
+    isFeatured:  true,
+  },
+  {
+    name:        'ACE Black Studio Hoodie',
+    description: '420 GSM matte obsidian fleece hoodie with brushed champagne-gold ACE monogram embroidery.',
+    category:    'Physical',
+    image:       '/store/ace-black-hoodie.webp',
+    tokenPrice:  1800,
+    stock:       50,
+    details:     'Heavyweight double-lined hood, bronze drawstring aglets, and structured silhouette.',
+    tags:        ['hoodie', 'apparel', 'physical', 'merch'],
+    isFeatured:  true,
+  },
+  {
+    name:        'ACE Insulated Studio Bottle',
+    description: '750ml matte dark-espresso steel vacuum flask with brushed bronze cap ring and etched ACE seal.',
+    category:    'Physical',
+    image:       '/store/ace-bottle.webp',
+    tokenPrice:  850,
+    stock:       60,
+    details:     'Double-wall copper-lined stainless steel keeps drinks cold 24h or hot 12h.',
+    tags:        ['bottle', 'flask', 'physical', 'desk'],
+    isFeatured:  true,
+  },
+  {
+    name:        'ACE Architect Diary',
+    description: 'A5 espresso pebble-grain leather hardcover studio diary foil-stamped in warm antique gold.',
+    category:    'Physical',
+    image:       '/store/ace-diary.webp',
+    tokenPrice:  650,
+    stock:       80,
+    details:     '192 cream fountain-pen friendly pages, satin bookmark ribbon, and bronze elastic band.',
+    tags:        ['diary', 'notebook', 'stationery', 'physical'],
+    isFeatured:  true,
+  },
+  {
     name:        'ACE Pro Badge',
     description: 'Exclusive Pro badge displayed on your public profile',
     category:    'Badge',
@@ -101,7 +145,7 @@ const defaultProducts = [
     stock:       -1,
     details:     'Lifetime badge displayed next to your name on public profiles and leaderboard.',
     tags:        ['badge', 'profile', 'exclusive'],
-    isFeatured:  true,
+    isFeatured:  false,
   },
   {
     name:        'Dark Theme',
@@ -121,7 +165,7 @@ const defaultProducts = [
     stock:       100,
     details:     'High quality vinyl stickers. Requires valid delivery address.',
     tags:        ['stickers', 'physical', 'merch'],
-    isFeatured:  true,
+    isFeatured:  false,
   },
   {
     name:        'Resume Premium Template',
@@ -222,6 +266,11 @@ const seedInitialData = async () => {
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
   }
+
+  // 6. Ensure all existing student accounts have a sequential 7-digit ACE ID (e.g. 1260001)
+  const { backfillMissingAceIds } = require('./aceIdGenerator');
+  await backfillMissingAceIds();
+
   console.log('🎉 ACE collections seeded successfully!\n');
 };
 

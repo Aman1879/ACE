@@ -28,7 +28,7 @@ export default function AdminOverview() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Platform Overview</h1>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Platform Overview</h1>
         <p className="text-sm text-[#6B7280] mt-1">
           High-level metrics across student registrations, projects, certifications, and store
           activity.
@@ -82,10 +82,10 @@ export default function AdminOverview() {
 
       {/* Recent Students Table */}
       <div className="card p-6">
-        <h3 className="text-base font-bold text-[#1B1B1B] mb-4">Recently Registered Students</h3>
+        <h3 className="text-base font-bold text-[#1C1814] mb-4">Recently Registered Students</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FFFDF8] border-b border-[#EAEAEA] text-[#6B7280] uppercase font-bold">
+            <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3] text-[#6B7280] uppercase font-bold">
               <tr>
                 <th className="p-3">Name</th>
                 <th className="p-3">Email</th>
@@ -94,10 +94,10 @@ export default function AdminOverview() {
                 <th className="p-3 text-right">XP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]">
+            <tbody className="divide-y divide-[#E6DFD3]">
               {(stats?.recentUsers || []).map((u) => (
                 <tr key={u._id} className="hover:bg-gray-50/50">
-                  <td className="p-3 font-bold text-[#1B1B1B]">{u.name}</td>
+                  <td className="p-3 font-bold text-[#1C1814]">{u.name}</td>
                   <td className="p-3 text-[#6B7280]">{u.email}</td>
                   <td className="p-3 uppercase font-semibold text-purple-600">{u.role}</td>
                   <td className="p-3 text-[#6B7280]">{formatDate(u.createdAt)}</td>

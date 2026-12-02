@@ -69,7 +69,7 @@ export default function AdminRewardRules() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">XP & Token Reward Rules</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">XP & Token Reward Rules</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Configure the exact XP and Token rewards granted dynamically for each student activity.
           </p>
@@ -79,7 +79,7 @@ export default function AdminRewardRules() {
       <div className="card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FFFDF8] border-b border-[#EAEAEA] text-[#6B7280] uppercase font-bold">
+            <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3] text-[#6B7280] uppercase font-bold">
               <tr>
                 <th className="p-4">Activity Key</th>
                 <th className="p-4">Description</th>
@@ -89,11 +89,11 @@ export default function AdminRewardRules() {
                 <th className="p-4 text-right">Edit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]">
+            <tbody className="divide-y divide-[#E6DFD3]">
               {rules.map((r) => (
                 <tr key={r._id} className="hover:bg-gray-50/50">
                   <td className="p-4 font-mono font-bold text-purple-700">{r.activityType}</td>
-                  <td className="p-4 text-[#1B1B1B] font-medium">{r.description}</td>
+                  <td className="p-4 text-[#1C1814] font-medium">{r.description}</td>
                   <td className="p-4 font-bold text-[#57C76F]">+{r.xpAmount} XP</td>
                   <td className="p-4 font-bold text-[#FF6B00]">+{r.tokenAmount} Tokens</td>
                   <td className="p-4">
@@ -171,7 +171,7 @@ export default function AdminRewardRules() {
             </div>
 
             <div>
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#1B1B1B]">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#1C1814]">
                 <input
                   type="checkbox"
                   checked={formData.isActive}
@@ -182,7 +182,7 @@ export default function AdminRewardRules() {
               </label>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
               <button
                 type="button"
                 onClick={() => setEditingRule(null)}

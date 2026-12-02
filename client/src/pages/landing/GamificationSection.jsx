@@ -1,123 +1,139 @@
 import React from 'react';
-import { Flame, Star, Trophy, Coins, ShieldCheck, Zap } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Flame, Star, Trophy, Coins, ShieldCheck } from 'lucide-react';
+import { FadeIn, StaggerGrid, StaggerItem } from '../../components/common/MotionPrimitives';
 
 export default function GamificationSection() {
   const milestones = [
-    { days: '50 Days', badge: '50-Day Champion', tokens: '+200 Tokens', icon: '🔥' },
-    { days: '100 Days', badge: '100-Day Champion', tokens: '+500 Tokens', icon: '⚡' },
-    { days: '200 Days', badge: '200-Day Champion', tokens: '+1,200 Tokens', icon: '🌟' },
-    { days: '400 Days', badge: '400-Day Champion', tokens: '+3,000 Tokens', icon: '👑' },
+    { days: '50 Days', badge: 'Bronze Shield', tokens: '+200 ACE Coins', icon: '🔥' },
+    { days: '100 Days', badge: 'Silver Blade', tokens: '+500 ACE Coins', icon: '⚡' },
+    { days: '200 Days', badge: 'Gold Vanguard', tokens: '+1,200 ACE Coins', icon: '🌟' },
+    { days: '400 Days', badge: 'Mythic Legend', tokens: '+3,000 ACE Coins', icon: '👑' },
   ];
 
   return (
-    <section id="gamification" className="py-24 bg-[#FFFDF8]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            Gamified Growth
+    <section id="gamification" className="py-24 sm:py-28 bg-[#151210] text-[#F7F4EE] border-b border-white/10 relative overflow-hidden">
+      <div className="absolute -top-24 right-0 w-96 h-96 bg-[#FF6B00]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute -bottom-24 left-0 w-96 h-96 bg-[#57C76F]/10 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 relative z-10">
+        <FadeIn inView className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#FFA116] block mb-3">
+            04 · GAMIFICATION &amp; REWARDS
           </span>
-          <h2 className="section-title mt-2">Built-in Gamification to Keep You Consistent</h2>
-          <p className="section-subtitle">
-            Consistency is the single biggest predictor of student placement success. ACE turns
-            daily effort into measurable progress, XP, and real rewards.
+          <h2 className="font-serif font-semibold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-[1.14]">
+            Consistency Built Like a Craft.
+          </h2>
+          <p className="text-sm sm:text-base text-[#B8B0A6] mt-4 leading-relaxed">
+            Every daily coding solve, sprint completion, and published project compounds into XP levels, verifiable badges, and ACE Coins.
           </p>
-        </div>
+        </FadeIn>
 
-        {/* 4 Feature Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          {/* Card 1: Streaks */}
-          <div className="card hover:shadow-card-hover transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF1E6] text-[#FF6B00] flex items-center justify-center mb-4">
-              <Flame className="w-6 h-6 fill-[#FF6B00]" />
-            </div>
-            <h3 className="text-base font-bold text-[#1B1B1B] mb-2">Daily Streak Heatmap</h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed mb-4">
-              Qualifying daily learning activities maintain your streak. Visual GitHub-like calendar
-              heatmap.
-            </p>
-            <div className="px-3 py-2 bg-[#FFFDF8] rounded-xl border border-[#EAEAEA] text-xs font-bold text-[#FF6B00]">
-              🔥 27 Consecutive Days
-            </div>
-          </div>
-
-          {/* Card 2: XP & Levels */}
-          <div className="card hover:shadow-card-hover transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-[#F3FBF3] text-[#57C76F] flex items-center justify-center mb-4">
-              <Star className="w-6 h-6 fill-[#57C76F]" />
-            </div>
-            <h3 className="text-base font-bold text-[#1B1B1B] mb-2">20 Level Progression</h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed mb-4">
-              From Beginner (Level 1) to Pro Learner (Level 20). Earn XP whenever you add projects or
-              complete goals.
-            </p>
-            <div className="px-3 py-2 bg-[#F3FBF3] rounded-xl border border-[#D4F0DA] text-xs font-bold text-[#57C76F]">
-              ⭐ Level 8: Developer
-            </div>
-          </div>
-
-          {/* Card 3: Badges */}
-          <div className="card hover:shadow-card-hover transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-              <Trophy className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-[#1B1B1B] mb-2">Collectible Badges</h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed mb-4">
-              Milestone badges across coding counts, certificates, hackathons, and long-term streak
-              records.
-            </p>
-            <div className="px-3 py-2 bg-amber-50 rounded-xl border border-amber-200 text-xs font-bold text-amber-700">
-              🏆 12 Badges Unlocked
-            </div>
-          </div>
-
-          {/* Card 4: ACE Tokens */}
-          <div className="card hover:shadow-card-hover transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF1E6] text-[#FF6B00] flex items-center justify-center mb-4">
-              <Coins className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-[#1B1B1B] mb-2">ACE Reward Currency</h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed mb-4">
-              Server-validated token transactions. Zero client manipulation. Tokens can be redeemed
-              in the ACE Store.
-            </p>
-            <div className="px-3 py-2 bg-[#FFF1E6] rounded-xl border border-[#FFD9B3] text-xs font-bold text-[#FF6B00]">
-              🪙 1,450 Tokens Balance
-            </div>
-          </div>
-        </div>
-
-        {/* Streak Milestones Banner */}
-        <div className="p-8 rounded-3xl bg-white border border-[#EAEAEA] shadow-sm">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
-            <div>
-              <h4 className="text-lg font-bold text-[#1B1B1B]">Official Streak Milestones</h4>
-              <p className="text-xs text-[#6B7280]">
-                Unlock special milestone rewards as you reach continuous activity thresholds.
-              </p>
-            </div>
-            <span className="px-3.5 py-1.5 rounded-full bg-[#FFF1E6] text-xs font-bold text-[#FF6B00] border border-[#FFD9B3]">
-              Server-Verified Integrity
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {milestones.map((m, idx) => (
-              <div
-                key={idx}
-                className="p-4 rounded-2xl bg-[#FFFDF8] border border-[#EAEAEA] flex items-center gap-4"
-              >
-                <div className="text-2xl">{m.icon}</div>
-                <div>
-                  <h5 className="text-sm font-bold text-[#1B1B1B]">{m.days}</h5>
-                  <p className="text-xs text-[#6B7280]">{m.badge}</p>
-                  <span className="text-[11px] font-bold text-[#57C76F]">{m.tokens}</span>
+        <StaggerGrid inView stagger={0.07} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+          <StaggerItem>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="h-full p-6 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-[#FF6B00]/50 transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-xl bg-[#FF6B00]/15 text-[#FF6B00] flex items-center justify-center mb-4">
+                  <Flame className="w-5 h-5 fill-[#FF6B00]" />
                 </div>
+                <h3 className="text-base font-bold text-white mb-2">Dynamic Streak Engine</h3>
+                <p className="text-xs text-gray-400 leading-relaxed mb-4">
+                  Day 1 initialization, daily login continuation, and genuine reset logic when days are missed.
+                </p>
               </div>
-            ))}
+              <span className="text-xs font-mono font-bold text-[#FFA116]">🔥 Day 1 → Day 400+</span>
+            </motion.div>
+          </StaggerItem>
+
+          <StaggerItem>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="h-full p-6 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-[#57C76F]/50 transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-xl bg-[#57C76F]/15 text-[#57C76F] flex items-center justify-center mb-4">
+                  <Star className="w-5 h-5 fill-[#57C76F]" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">20 Mastery Ranks</h3>
+                <p className="text-xs text-gray-400 leading-relaxed mb-4">
+                  Rise from Curious Beginner to Pro Learner with server-audited XP milestones.
+                </p>
+              </div>
+              <span className="text-xs font-mono font-bold text-[#57C76F]">⭐ Level 14: Legend</span>
+            </motion.div>
+          </StaggerItem>
+
+          <StaggerItem>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="h-full p-6 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-[#FFA116]/50 transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mb-4">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">Verified Honors Badges</h3>
+                <p className="text-xs text-gray-400 leading-relaxed mb-4">
+                  Stamped automatically onto your Dashboard, Profile, and Public Portfolio URL.
+                </p>
+              </div>
+              <span className="text-xs font-mono font-bold text-amber-300">🏆 Coding Pioneer</span>
+            </motion.div>
+          </StaggerItem>
+
+          <StaggerItem>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="h-full p-6 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-[#FF6B00]/50 transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-xl bg-[#FF6B00]/15 text-[#FFA116] flex items-center justify-center mb-4">
+                  <Coins className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">ACE Coin Economy</h3>
+                <p className="text-xs text-gray-400 leading-relaxed mb-4">
+                  Earn +50 Genesis ACE Coins on registration and redeem anytime inside the ACE Store.
+                </p>
+              </div>
+              <span className="text-xs font-mono font-bold text-[#FFA116]">🪙 Live Coin Balance</span>
+            </motion.div>
+          </StaggerItem>
+        </StaggerGrid>
+
+        {/* Official Milestones Row */}
+        <FadeIn inView delay={0.1}>
+          <div className="p-7 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+              <div>
+                <h3 className="font-serif text-xl font-semibold text-white">Streak Milestone Honors</h3>
+                <p className="text-xs text-gray-400 mt-0.5">Bonus grants awarded automatically upon reaching daily streak checkpoints.</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#57C76F]/15 border border-[#57C76F]/30 text-[#57C76F] text-xs font-bold self-start sm:self-auto">
+                <ShieldCheck className="w-3.5 h-3.5" /> Server Validated
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {milestones.map((m) => (
+                <div
+                  key={m.days}
+                  className="p-4 rounded-xl bg-[#1C1815] border border-white/10 flex items-center gap-3.5"
+                >
+                  <span className="text-2xl">{m.icon}</span>
+                  <div>
+                    <div className="text-sm font-mono font-bold text-white">{m.days}</div>
+                    <div className="text-xs text-gray-400">{m.badge}</div>
+                    <div className="text-[11px] font-mono font-bold text-[#57C76F] mt-0.5">{m.tokens}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </FadeIn>
       </div>
     </section>
   );
 }
-

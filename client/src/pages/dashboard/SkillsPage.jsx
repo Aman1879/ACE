@@ -124,7 +124,7 @@ export default function SkillsPage() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Skills Matrix</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Skills Matrix</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Organize your technical toolkit by languages, frameworks, databases, and proficiency.
           </p>
@@ -153,9 +153,9 @@ export default function SkillsPage() {
         <div className="space-y-6">
           {Object.entries(groupedSkills).map(([cat, list]) => (
             <div key={cat} className="card p-6">
-              <div className="flex items-center gap-2 mb-4 pb-2 border-b border-[#EAEAEA]">
+              <div className="flex items-center gap-2 mb-4 pb-2 border-b border-[#E6DFD3]">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B00]" />
-                <h3 className="text-base font-bold text-[#1B1B1B]">{cat}</h3>
+                <h3 className="text-base font-bold text-[#1C1814]">{cat}</h3>
                 <span className="text-xs text-[#6B7280] font-semibold">({list.length})</span>
               </div>
 
@@ -163,10 +163,10 @@ export default function SkillsPage() {
                 {list.map((skill) => (
                   <div
                     key={skill._id}
-                    className="p-3 rounded-xl bg-[#FFFDF8] border border-[#EAEAEA] flex items-center justify-between group hover:border-[#FF6B00]/40 transition-all"
+                    className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] flex items-center justify-between group hover:border-[#FF6B00]/40 transition-all"
                   >
                     <div>
-                      <h4 className="text-sm font-bold text-[#1B1B1B]">{skill.name}</h4>
+                      <h4 className="text-sm font-bold text-[#1C1814]">{skill.name}</h4>
                       <div className="flex items-center gap-2 mt-1">
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -282,7 +282,7 @@ export default function SkillsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

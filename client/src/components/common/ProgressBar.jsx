@@ -14,11 +14,11 @@ export default function ProgressBar({
     <div className={`w-full ${className}`}>
       {(label || valueText) && (
         <div className="flex justify-between items-center text-xs font-semibold mb-1.5">
-          {label && <span className="text-[#1B1B1B]">{label}</span>}
+          {label && <span className="text-[#1C1814]">{label}</span>}
           {valueText && <span className="text-[#6B7280]">{valueText}</span>}
         </div>
       )}
-      <div className={`w-full bg-[#EAEAEA] rounded-full overflow-hidden ${height}`}>
+      <div className={`w-full bg-[#E6DFD3] rounded-full overflow-hidden ${height}`}>
         <div
           className={`${height} ${color} rounded-full transition-all duration-500 ease-out`}
           style={{ width: `${clamped}%` }}

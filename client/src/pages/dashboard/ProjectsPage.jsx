@@ -170,7 +170,7 @@ export default function ProjectsPage() {
       {/* Header */}
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">My Projects</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">My Projects</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Build and showcase your technical portfolio. Public projects appear on your shareable link.
           </p>
@@ -274,7 +274,7 @@ export default function ProjectsPage() {
                   </div>
                 </div>
 
-                <h3 className="text-base font-bold text-[#1B1B1B] mb-1.5">{p.title}</h3>
+                <h3 className="text-base font-bold text-[#1C1814] mb-1.5">{p.title}</h3>
                 <p className="text-xs text-[#6B7280] leading-relaxed line-clamp-3 mb-4">
                   {p.description || 'No description provided.'}
                 </p>
@@ -285,7 +285,7 @@ export default function ProjectsPage() {
                     {p.technologies.slice(0, 4).map((tech, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 rounded-md bg-gray-100 text-[#1B1B1B] text-[10px] font-semibold"
+                        className="px-2 py-0.5 rounded-md bg-gray-100 text-[#1C1814] text-[10px] font-semibold"
                       >
                         {tech}
                       </span>
@@ -300,14 +300,14 @@ export default function ProjectsPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-[#EAEAEA] flex items-center justify-between text-xs">
+              <div className="pt-4 border-t border-[#E6DFD3] flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   {p.githubUrl && (
                     <a
                       href={p.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-1.5 rounded-lg hover:bg-gray-100 text-[#1B1B1B]"
+                      className="p-1.5 rounded-lg hover:bg-gray-100 text-[#1C1814]"
                       title="GitHub Repository"
                     >
                       <Github className="w-4 h-4" />
@@ -329,7 +329,7 @@ export default function ProjectsPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleOpenEdit(p)}
-                    className="p-1.5 rounded-lg hover:bg-gray-100 text-[#6B7280] hover:text-[#1B1B1B]"
+                    className="p-1.5 rounded-lg hover:bg-gray-100 text-[#6B7280] hover:text-[#1C1814]"
                     title="Edit"
                   >
                     <Edit2 className="w-4 h-4" />
@@ -460,7 +460,7 @@ export default function ProjectsPage() {
           </div>
 
           <div className="pt-2">
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#1B1B1B]">
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#1C1814]">
               <input
                 type="checkbox"
                 checked={formData.isPublic}
@@ -471,7 +471,7 @@ export default function ProjectsPage() {
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

@@ -7,6 +7,8 @@ const Internship = require('../models/Internship');
 const CodingProfile = require('../models/CodingProfile');
 const Skill = require('../models/Skill');
 const Streak = require('../models/Streak');
+const Notification = require('../models/Notification');
+const { ensureUserAceId } = require('../utils/aceIdGenerator');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 
 // ─── GET /api/public/users/:username ────────────────────────────────────────
@@ -14,18 +16,36 @@ exports.getPublicProfile = async (req, res, next) => {
   try {
     const { username } = req.params;
 
-    const user = await User.findOne({ username, isActive: true }).select(
-      'name username xp level levelName createdAt'
-    );
+    const user = await User.findOne({
+      $or: [{ username }, { aceId: username }],
+      isActive: true,
+    }).select('name username email aceId studentType xp level levelName createdAt');
 
     if (!user) {
       return errorResponse(res, 'Student profile not found', 404);
     }
 
-    const profile = await Profile.findOne({ user: user._id, isPublic: true });
-    if (!profile) {
+    if (!user.aceId) {
+      await ensureUserAceId(user);
+    }
+
+    const existingProfile = await Profile.findOne({ user: user._id });
+    if (existingProfile && existingProfile.isPublic === false) {
       return errorResponse(res, 'This profile is private or not available', 404);
     }
+
+    const profile = existingProfile || {
+      isPublic: true,
+      showProjects: true,
+      showCertificates: true,
+      showAchievements: true,
+      showCoding: true,
+      showInternships: true,
+      showResume: false,
+      studentType: user.studentType || 'college',
+      skills: [],
+      careerInterests: [],
+    };
 
     // Parallel fetch allowed public sections
     const tasks = [];
@@ -87,6 +107,9 @@ exports.getPublicProfile = async (req, res, next) => {
       user: {
         name: user.name,
         username: user.username,
+        email: user.email,
+        aceId: user.aceId,
+        studentType: user.studentType,
         xp: user.xp,
         level: user.level,
         levelName: user.levelName,
@@ -95,15 +118,24 @@ exports.getPublicProfile = async (req, res, next) => {
       profile: {
         avatar: profile.avatar,
         bio: profile.bio,
+        studentType: profile.studentType || user.studentType,
         college: profile.college,
+        grade: profile.grade,
+        board: profile.board,
+        academicMarks: profile.academicMarks,
+        state: profile.state,
+        city: profile.city,
         degree: profile.degree,
         branch: profile.branch,
         graduationYear: profile.graduationYear,
         github: profile.github,
         linkedin: profile.linkedin,
         portfolio: profile.portfolio,
+        twitter: profile.twitter,
         location: profile.location,
-        careerInterests: profile.careerInterests,
+        skills: profile.skills || [],
+        careerInterests: profile.careerInterests || [],
+        showResume: !!profile.showResume,
       },
       streak: streak
         ? {
@@ -165,6 +197,42 @@ exports.searchPublicUsers = async (req, res, next) => {
       }));
 
     return successResponse(res, results, 'Public users fetched');
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── POST /api/public/users/:username/contact ───────────────────────────────
+exports.sendPublicContactMessage = async (req, res, next) => {
+  try {
+    const { username } = req.params;
+    const senderName = String(req.body.name || req.body.user_name || '').trim();
+    const senderEmail = String(req.body.email || req.body.user_email || '').trim();
+    const message = String(req.body.message || '').trim();
+
+    if (!senderName || !senderEmail || !message) {
+      return errorResponse(res, 'Name, email, and message are required.', 400);
+    }
+
+    const user = await User.findOne({
+      $or: [{ username }, { aceId: username }],
+      isActive: true,
+    }).select('_id name username');
+
+    if (!user) {
+      return errorResponse(res, 'Student portfolio not found', 404);
+    }
+
+    await Notification.create({
+      user: user._id,
+      type: 'system',
+      title: `Portfolio Message from ${senderName}`,
+      message: `${senderEmail}: ${message.slice(0, 400)}`,
+      icon: '✉️',
+      data: { senderName, senderEmail, source: 'public_portfolio' },
+    });
+
+    return successResponse(res, { sent: true }, 'Message delivered to student inbox!');
   } catch (err) {
     next(err);
   }

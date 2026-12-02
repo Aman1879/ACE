@@ -170,7 +170,7 @@ export default function PlacementsPage() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Placement Tracker</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Placement Tracker</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Organize full-time job drives, campus recruitment stages, packages, and interviews.
           </p>
@@ -185,7 +185,7 @@ export default function PlacementsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="card text-center p-4">
           <span className="text-xs font-semibold text-[#6B7280]">Total Applications</span>
-          <h3 className="text-2xl font-extrabold text-[#1B1B1B] mt-1">{totalApps}</h3>
+          <h3 className="text-2xl font-extrabold text-[#1C1814] mt-1">{totalApps}</h3>
         </div>
         <div className="card text-center p-4">
           <span className="text-xs font-semibold text-blue-600">Active In-Pipeline</span>
@@ -245,7 +245,7 @@ export default function PlacementsPage() {
         <div className="card p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FFFDF8] border-b border-[#EAEAEA] text-[#6B7280] uppercase tracking-wider font-bold">
+              <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3] text-[#6B7280] uppercase tracking-wider font-bold">
                 <tr>
                   <th className="p-4">Company & Role</th>
                   <th className="p-4">Type</th>
@@ -255,19 +255,19 @@ export default function PlacementsPage() {
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEAEA]">
+              <tbody className="divide-y divide-[#E6DFD3]">
                 {placements.map((p) => {
                   const sc = STATUS_COLORS[p.status] || { bg: '#F3F4F6', text: '#374151' };
                   return (
                     <tr key={p._id} className="hover:bg-gray-50/60 transition-colors">
                       <td className="p-4">
-                        <div className="font-bold text-[#1B1B1B] text-sm">{p.company}</div>
+                        <div className="font-bold text-[#1C1814] text-sm">{p.company}</div>
                         <div className="text-[#6B7280] font-medium">{p.role}</div>
                         {p.location && <div className="text-[11px] text-gray-400">{p.location}</div>}
                       </td>
                       <td className="p-4 font-semibold text-[#6B7280]">{p.jobType}</td>
                       <td className="p-4 text-[#6B7280]">{formatDate(p.appliedDate)}</td>
-                      <td className="p-4 font-bold text-[#1B1B1B]">{p.package || '—'}</td>
+                      <td className="p-4 font-bold text-[#1C1814]">{p.package || '—'}</td>
                       <td className="p-4">
                         <span
                           className="px-2.5 py-1 rounded-full text-[11px] font-bold"
@@ -294,7 +294,7 @@ export default function PlacementsPage() {
                         )}
                         <button
                           onClick={() => handleOpenEdit(p)}
-                          className="p-1.5 inline-block text-gray-500 hover:text-[#1B1B1B]"
+                          className="p-1.5 inline-block text-gray-500 hover:text-[#1C1814]"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
@@ -444,7 +444,7 @@ export default function PlacementsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

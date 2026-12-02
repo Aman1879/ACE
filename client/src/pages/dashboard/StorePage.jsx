@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { getProducts, redeemProduct, getOrders } from '../../services/storeService';
 import { useAuth } from '../../context/AuthContext';
 import Modal from '../../components/common/Modal';
 import EmptyState from '../../components/common/EmptyState';
 import {
+  FadeIn,
+  StaggerGrid,
+  StaggerItem,
+  AnimatedCounter,
+} from '../../components/common/MotionPrimitives';
+import {
   ShoppingBag,
   Coins,
   Package,
-  CheckCircle2,
-  Clock,
-  ExternalLink,
   Sparkles,
 } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
@@ -114,7 +118,7 @@ export default function StorePage() {
 
       toast.success(`Redeemed ${redeemProductItem.name} successfully! 🎉`);
       setRedeemProductItem(null);
-      await loadUser(); // refresh token balance
+      await loadUser();
       if (activeTab === 'orders') fetchOrders();
       else fetchProducts();
     } catch (err) {
@@ -125,62 +129,73 @@ export default function StorePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="page-header">
+    <div className="space-y-6 pb-12">
+      <FadeIn className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">ACE Reward Store</h1>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-widest text-[#FF6B00] mb-1">
+            <Sparkles className="w-3.5 h-3.5" />
+            ACE COIN MARKETPLACE
+          </span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">
+            ACE Reward Store
+          </h1>
           <p className="text-sm text-[#6B7280] mt-1">
-            Redeem the ACE Tokens you earned from projects, streaks, and goals for real merchandise
-            and perks.
+            Redeem earned ACE Coins from daily streaks, achievements, and goals for physical swag and upgrades.
           </p>
         </div>
 
-        {/* Live Token Balance Display */}
-        <div className="flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-[#FFF1E6] border border-[#FFD9B3]">
-          <Coins className="w-5 h-5 text-[#FF6B00]" />
+        {/* Obsidian Coin Wallet Pill */}
+        <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-[#171310] text-white border border-white/10 shadow-studio">
+          <div className="w-9 h-9 rounded-xl bg-[#FF6B00]/20 text-[#FFA116] flex items-center justify-center">
+            <Coins className="w-5 h-5" />
+          </div>
           <div>
-            <span className="text-[10px] text-[#6B7280] uppercase font-bold block -mb-0.5">
+            <span className="text-[10px] font-mono text-gray-400 uppercase font-bold block -mb-0.5">
               Available Balance
             </span>
-            <span className="text-base font-extrabold text-[#FF6B00]">
-              {(user?.tokenBalance || 0).toLocaleString()} Tokens
+            <span className="text-lg font-black font-mono text-[#FFA116]">
+              <AnimatedCounter value={user?.tokenBalance || 0} /> ACE Coins
             </span>
           </div>
         </div>
-      </div>
+      </FadeIn>
 
-      {/* Tabs */}
+      {/* Tabs + Category Filter Bar */}
       <div className="card p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setActiveTab('products')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'products'
-                ? 'bg-[#FF6B00] text-white shadow-xs'
-                : 'text-[#6B7280] hover:bg-gray-100'
-            }`}
-          >
-            Store Catalog
-          </button>
-          <button
-            onClick={() => setActiveTab('orders')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'orders'
-                ? 'bg-[#FF6B00] text-white shadow-xs'
-                : 'text-[#6B7280] hover:bg-gray-100'
-            }`}
-          >
-            My Orders
-          </button>
+        <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-xl">
+          {[
+            { id: 'products', label: 'Store Catalog' },
+            { id: 'orders', label: 'My Orders' },
+          ].map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
+                  active ? 'text-white' : 'text-[#6B7280] hover:text-[#1C1814]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="storeMainTab"
+                    className="absolute inset-0 bg-[#9F8566] rounded-lg shadow-sm"
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {activeTab === 'products' && (
           <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
-            {['All', 'Physical', 'Digital', 'Theme', 'Premium'].map((cat) => (
+            {['All', 'Physical', 'Digital', 'Theme', 'Badge', 'Course'].map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                   selectedCategory === cat
                     ? 'bg-[#F3FBF3] text-[#57C76F] font-bold border border-[#D4F0DA]'
                     : 'text-[#6B7280] hover:bg-gray-50'
@@ -198,84 +213,89 @@ export default function StorePage() {
         loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="card h-60 animate-pulse bg-gray-50" />
+              <div key={n} className="card h-64 animate-pulse bg-gray-100" />
             ))}
           </div>
         ) : products.length === 0 ? (
           <EmptyState
             icon={ShoppingBag}
             title="No products available in this category"
-            description="Check back soon! New merchandise and digital themes are added regularly."
+            description="Switch category or check back soon for new merchandise and digital themes."
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StaggerGrid stagger={0.05} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {products.map((p) => {
               const canAfford = (user?.tokenBalance || 0) >= p.tokenPrice;
               return (
-                <div
-                  key={p._id}
-                  className="card hover:shadow-card-hover transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="h-36 bg-[#FFFDF8] rounded-xl border border-[#EAEAEA] flex items-center justify-center text-4xl mb-3 relative overflow-hidden">
-                      {p.image ? (
-                        <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
-                      ) : (
-                        <span>
-                          {p.category === 'Physical' ? '📦' : p.category === 'Theme' ? '🎨' : '⭐'}
+                <StaggerItem key={p._id}>
+                  <motion.div
+                    whileHover={{ y: -4 }}
+                    className="h-full card hover:shadow-card-hover hover:border-[#9F8566]/70 flex flex-col justify-between group !p-4"
+                  >
+                    <div>
+                      <div className="aspect-square bg-[#F4EEE4] rounded-xl border border-[#E6DFD3] flex items-center justify-center text-4xl mb-4 relative overflow-hidden">
+                        {p.image ? (
+                          <img
+                            src={p.image}
+                            alt={p.name}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <span className="group-hover:scale-110 transition-transform">
+                            {p.category === 'Physical' ? '📦' : p.category === 'Theme' ? '🎨' : '⭐'}
+                          </span>
+                        )}
+                        <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#171310]/85 backdrop-blur-sm border border-white/15 text-[10px] font-semibold text-[#E5DFD6] shadow-sm">
+                          {p.category}
                         </span>
-                      )}
-                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#6B7280] shadow-xs">
-                        {p.category}
-                      </span>
-                    </div>
-
-                    <h3 className="text-sm font-bold text-[#1B1B1B] mb-1">{p.name}</h3>
-                    <p className="text-xs text-[#6B7280] line-clamp-2 mb-3">{p.description}</p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#EAEAEA]">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-1 text-sm font-black text-[#FF6B00]">
-                        <Coins className="w-4 h-4" />
-                        <span>{p.tokenPrice} Tokens</span>
                       </div>
-                      {p.stock >= 0 && (
-                        <span className="text-[10px] text-[#6B7280]">{p.stock} left</span>
-                      )}
+
+                      <h3 className="font-serif text-base font-semibold text-[#1C1814] mb-1">{p.name}</h3>
+                      <p className="text-xs text-[#645D54] line-clamp-2 mb-3 leading-relaxed">{p.description}</p>
                     </div>
 
-                    <button
-                      onClick={() => handleOpenRedeem(p)}
-                      disabled={!canAfford || p.stock === 0}
-                      className={`w-full !py-2 !text-xs font-bold rounded-xl transition-all ${
-                        canAfford && p.stock !== 0
-                          ? 'btn-primary shadow-none'
-                          : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      }`}
-                    >
-                      {p.stock === 0
-                        ? 'Out of Stock'
-                        : canAfford
-                        ? 'Redeem Now'
-                        : `Need ${p.tokenPrice - (user?.tokenBalance || 0)} More`}
-                    </button>
-                  </div>
-                </div>
+                    <div className="pt-3 border-t border-[#E6DFD3]">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-1.5 text-sm font-black font-mono text-[#9F8566]">
+                          <Coins className="w-4 h-4 text-[#FF6B00]" />
+                          <span>{p.tokenPrice.toLocaleString()} ACE Coins</span>
+                        </div>
+                        {p.stock >= 0 && (
+                          <span className="text-[10px] font-mono text-[#645D54]">{p.stock} left</span>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => handleOpenRedeem(p)}
+                        disabled={!canAfford || p.stock === 0}
+                        className={`w-full !py-2.5 !text-xs font-bold rounded-xl transition-all ${
+                          canAfford && p.stock !== 0
+                            ? 'btn-primary shadow-none'
+                            : 'bg-[#EFEAE2] text-[#8B8175] cursor-not-allowed'
+                        }`}
+                      >
+                        {p.stock === 0
+                          ? 'Out of Stock'
+                          : canAfford
+                          ? 'Redeem Now'
+                          : `Need ${(p.tokenPrice - (user?.tokenBalance || 0)).toLocaleString()} More`}
+                      </button>
+                    </div>
+                  </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGrid>
         )
       ) : (
-        /* Orders Tab */
         <div className="space-y-4">
           {loading ? (
-            <div className="card h-40 animate-pulse bg-gray-50" />
+            <div className="card h-40 animate-pulse bg-gray-100" />
           ) : orders.length === 0 ? (
             <EmptyState
               icon={Package}
               title="No redemptions yet"
-              description="Browse the store catalog and redeem your tokens to see your orders here."
+              description="Browse the store catalog and redeem your ACE Coins to see your orders here."
               actionLabel="Browse Catalog"
               onAction={() => setActiveTab('products')}
             />
@@ -283,21 +303,23 @@ export default function StorePage() {
             <div className="card p-0 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FFFDF8] border-b border-[#EAEAEA] text-[#6B7280] uppercase tracking-wider font-bold">
+                  <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3] text-[#6B7280] font-mono uppercase tracking-wider font-bold">
                     <tr>
                       <th className="p-4">Item</th>
-                      <th className="p-4">Tokens Spent</th>
+                      <th className="p-4">ACE Coins Spent</th>
                       <th className="p-4">Redeemed Date</th>
-                      <th className="p-4">Delivery Status</th>
+                      <th className="p-4">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EAEAEA]">
+                  <tbody className="divide-y divide-[#E6DFD3]">
                     {orders.map((o) => (
-                      <tr key={o._id} className="hover:bg-gray-50/50">
-                        <td className="p-4 font-bold text-[#1B1B1B]">
+                      <tr key={o._id} className="hover:bg-[#FAF7F2] transition-colors">
+                        <td className="p-4 font-bold text-[#1C1814]">
                           {o.product?.name || 'Store Item'}
                         </td>
-                        <td className="p-4 font-bold text-[#FF6B00]">{o.tokensSpent} Tokens</td>
+                        <td className="p-4 font-mono font-bold text-[#FF6B00]">
+                          {o.tokensSpent} ACE Coins
+                        </td>
                         <td className="p-4 text-[#6B7280]">{formatDate(o.createdAt)}</td>
                         <td className="p-4">
                           <span
@@ -320,7 +342,7 @@ export default function StorePage() {
         </div>
       )}
 
-      {/* Redemption Confirmation Modal */}
+      {/* Redemption Modal */}
       <Modal
         isOpen={!!redeemProductItem}
         onClose={() => setRedeemProductItem(null)}
@@ -329,22 +351,31 @@ export default function StorePage() {
       >
         {redeemProductItem && (
           <form onSubmit={handleConfirmRedeem} className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] border border-[#EAEAEA] flex items-center justify-between">
-              <div>
-                <h4 className="text-sm font-bold text-[#1B1B1B]">{redeemProductItem.name}</h4>
-                <p className="text-xs text-[#6B7280]">{redeemProductItem.category} Reward</p>
+            <div className="p-4 rounded-2xl bg-[#171310] text-white border border-white/10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {redeemProductItem.image && (
+                  <img
+                    src={redeemProductItem.image}
+                    alt={redeemProductItem.name}
+                    className="w-12 h-12 rounded-xl object-cover border border-white/15 shrink-0"
+                  />
+                )}
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-white truncate">{redeemProductItem.name}</h4>
+                  <p className="text-xs text-[#B8B0A6]">{redeemProductItem.category} Reward</p>
+                </div>
               </div>
-              <div className="text-right">
-                <span className="text-base font-extrabold text-[#FF6B00]">
-                  {redeemProductItem.tokenPrice} Tokens
+              <div className="text-right shrink-0">
+                <span className="text-base font-extrabold font-mono text-[#D8B692]">
+                  {redeemProductItem.tokenPrice.toLocaleString()} ACE Coins
                 </span>
-                <span className="block text-[10px] text-[#57C76F]">Available</span>
+                <span className="block text-[10px] text-[#57C76F] font-bold">Eligible ✓</span>
               </div>
             </div>
 
             {redeemProductItem.category === 'Physical' && (
               <div className="space-y-3 pt-2">
-                <h5 className="text-xs font-bold uppercase tracking-wider text-[#1B1B1B]">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-[#1C1814]">
                   Shipping Address
                 </h5>
                 <input
@@ -392,7 +423,7 @@ export default function StorePage() {
               </div>
             )}
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#E6DFD3]">
               <button
                 type="button"
                 onClick={() => setRedeemProductItem(null)}
@@ -405,7 +436,9 @@ export default function StorePage() {
                 disabled={redeemLoading}
                 className="btn-primary !py-2.5 !px-6 !text-sm"
               >
-                {redeemLoading ? 'Processing...' : `Redeem for ${redeemProductItem.tokenPrice} Tokens`}
+                {redeemLoading
+                  ? 'Processing...'
+                  : `Redeem for ${redeemProductItem.tokenPrice} ACE Coins`}
               </button>
             </div>
           </form>
@@ -414,4 +447,3 @@ export default function StorePage() {
     </div>
   );
 }
-

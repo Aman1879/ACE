@@ -42,7 +42,7 @@ export default function AdminOrders() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Store Orders</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Store Orders</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Track student reward fulfillment, shipping addresses, and digital perk activations.
           </p>
@@ -52,7 +52,7 @@ export default function AdminOrders() {
       <div className="card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FFFDF8] border-b border-[#EAEAEA] text-[#6B7280] uppercase font-bold">
+            <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3] text-[#6B7280] uppercase font-bold">
               <tr>
                 <th className="p-4">Student</th>
                 <th className="p-4">Product Redeemed</th>
@@ -62,16 +62,16 @@ export default function AdminOrders() {
                 <th className="p-4 text-right">Status Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]">
+            <tbody className="divide-y divide-[#E6DFD3]">
               {orders.map((o) => (
                 <tr key={o._id} className="hover:bg-gray-50/50">
-                  <td className="p-4 font-bold text-[#1B1B1B]">
+                  <td className="p-4 font-bold text-[#1C1814]">
                     {o.user?.name}
                     <span className="block text-[10px] text-gray-400 font-normal">
                       {o.user?.email}
                     </span>
                   </td>
-                  <td className="p-4 font-bold text-[#1B1B1B]">
+                  <td className="p-4 font-bold text-[#1C1814]">
                     {o.product?.name || 'Store Item'}
                   </td>
                   <td className="p-4 font-extrabold text-[#FF6B00]">{o.tokensSpent} Tokens</td>
@@ -79,7 +79,7 @@ export default function AdminOrders() {
                   <td className="p-4 text-[11px] text-[#6B7280]">
                     {o.deliveryInfo?.address ? (
                       <div>
-                        <p className="font-semibold text-[#1B1B1B]">{o.deliveryInfo.name}</p>
+                        <p className="font-semibold text-[#1C1814]">{o.deliveryInfo.name}</p>
                         <p>{o.deliveryInfo.address}, {o.deliveryInfo.city}</p>
                         <p>{o.deliveryInfo.phone}</p>
                       </div>

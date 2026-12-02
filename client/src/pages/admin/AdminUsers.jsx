@@ -55,7 +55,7 @@ export default function AdminUsers() {
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B1B1B]">Manage Students</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight">Manage Students</h1>
           <p className="text-sm text-[#6B7280] mt-1">
             Search, view, and manage role-based authorization for all registered student accounts.
           </p>
@@ -77,7 +77,7 @@ export default function AdminUsers() {
       <div className="card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FFFDF8] border-b border-[#EAEAEA] text-[#6B7280] uppercase font-bold">
+            <thead className="bg-[#FAF7F2] border-b border-[#E6DFD3] text-[#6B7280] uppercase font-bold">
               <tr>
                 <th className="p-4">Student</th>
                 <th className="p-4">Role</th>
@@ -87,7 +87,7 @@ export default function AdminUsers() {
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEAEA]">
+            <tbody className="divide-y divide-[#E6DFD3]">
               {loading ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-gray-500">
@@ -104,7 +104,7 @@ export default function AdminUsers() {
                 users.map((u) => (
                   <tr key={u._id} className="hover:bg-gray-50/50">
                     <td className="p-4">
-                      <div className="font-bold text-[#1B1B1B] text-sm">{u.name}</div>
+                      <div className="font-bold text-[#1C1814] text-sm">{u.name}</div>
                       <div className="text-[#6B7280]">{u.email}</div>
                       <div className="text-[10px] text-gray-400">@{u.username}</div>
                     </td>
@@ -128,7 +128,7 @@ export default function AdminUsers() {
                     <td className="p-4 text-right space-x-2">
                       <button
                         onClick={() => handleToggleRole(u._id, u.role)}
-                        className="px-2.5 py-1 rounded-lg border border-[#EAEAEA] font-semibold hover:border-purple-600 text-purple-600"
+                        className="px-2.5 py-1 rounded-lg border border-[#E6DFD3] font-semibold hover:border-purple-600 text-purple-600"
                       >
                         {u.role === 'admin' ? 'Demote to Student' : 'Promote to Admin'}
                       </button>
