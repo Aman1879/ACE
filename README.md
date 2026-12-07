@@ -7,6 +7,18 @@ ACE is a full-stack academic and career engine engineered to help **School Stude
 
 ---
 
+## 🌐 Live Deployment
+
+| Service | Host | URL |
+|---|---|---|
+| **Frontend Web App** | Netlify | [https://acecarrer.netlify.app](https://acecarrer.netlify.app) |
+| **Backend REST API** | Render | [https://ace-server-2yme.onrender.com/api](https://ace-server-2yme.onrender.com/api) |
+| **API Health Check** | Render | [https://ace-server-2yme.onrender.com/api/health](https://ace-server-2yme.onrender.com/api/health) |
+
+- **Deployment Config:** [netlify.toml](./netlify.toml) (`client/` Vite SPA + `/index.html` fallback rewrite) and [render.yaml](./render.yaml) (`server/` Node web service).
+
+---
+
 ## 🌟 Key Highlights & Platform Modules
 
 ### 🎒 ACE School Workspace (Classes 3–10 · NCERT/CBSE)
@@ -164,4 +176,6 @@ npm run dev
 ## 👥 Project Credits
 
 - **Repository:** [https://github.com/Aman1879/ACE](https://github.com/Aman1879/ACE)
+- **Live App (Netlify):** [https://acecarrer.netlify.app](https://acecarrer.netlify.app)
+- **Backend API (Render):** [https://ace-server-2yme.onrender.com/api](https://ace-server-2yme.onrender.com/api)
 - **Built with ❤️ for learners from Class 3 to College Engineering.**
