@@ -19,11 +19,12 @@ const xpTransactionSchema = new mongoose.Schema(
     metadata:      { type: mongoose.Schema.Types.Mixed },
     balanceBefore: { type: Number },
     balanceAfter:  { type: Number },
+    idempotencyKey:{ type: String, sparse: true, unique: true },
   },
   { timestamps: true }
 );
 
-xpTransactionSchema.index({ user: 1 });
 xpTransactionSchema.index({ user: 1, createdAt: -1 });
+xpTransactionSchema.index({ user: 1, activityType: 1, createdAt: -1 });
 
 module.exports = mongoose.model('XPTransaction', xpTransactionSchema);

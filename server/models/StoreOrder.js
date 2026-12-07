@@ -38,7 +38,8 @@ const storeOrderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-storeOrderSchema.index({ user: 1 });
 storeOrderSchema.index({ user: 1, createdAt: -1 });
+storeOrderSchema.index({ status: 1, createdAt: -1 });
+storeOrderSchema.index({ product: 1 });
 
 module.exports = mongoose.model('StoreOrder', storeOrderSchema);

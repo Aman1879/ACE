@@ -61,6 +61,8 @@ const schoolAttemptSchema = new mongoose.Schema(
 );
 
 schoolAttemptSchema.index({ user: 1, classNumber: 1, subjectKey: 1, createdAt: -1 });
+schoolAttemptSchema.index({ user: 1, question: 1, isCorrect: 1 });
+schoolAttemptSchema.index({ user: 1, classNumber: 1, isCorrect: 1 });
 schoolAttemptSchema.index({ user: 1, topic: 1 });
 
 module.exports = mongoose.model('SchoolAttempt', schoolAttemptSchema);

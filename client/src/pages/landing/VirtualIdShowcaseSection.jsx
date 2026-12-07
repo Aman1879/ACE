@@ -55,10 +55,13 @@ const EXAMPLE_PASSES = {
   },
 };
 
-export default function VirtualIdShowcaseSection() {
+export default function VirtualIdShowcaseSection({ track = 'college' }) {
   const { user, isAuthenticated } = useAuth();
   const { openRegister } = useAuthModal();
-  const [selectedPreset, setSelectedPreset] = useState('college');
+  const isSchoolTrack = track === 'school';
+  const [selectedPreset, setSelectedPreset] = useState(() =>
+    isAuthenticated && user ? 'live' : track
+  );
   const [qrUrl, setQrUrl] = useState('');
   const [isHovered, setIsHovered] = useState(false);
 
@@ -66,24 +69,29 @@ export default function VirtualIdShowcaseSection() {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
 
+  const isLiveUserSchool = String(
+    user?.studentType || user?.profile?.studentType || ''
+  )
+    .toLowerCase()
+    .includes('school');
+
   const liveUserPass =
     isAuthenticated && user
       ? {
           key: 'live',
           label: 'Your Live Pass',
-          trackBadge:
-            user.studentType === 'school'
-              ? 'School Foundation Track'
-              : 'Engineering & Career Track',
+          trackBadge: isLiveUserSchool
+            ? 'School Foundation Track'
+            : 'Engineering & Career Track',
           name: user.name || 'ACE Student',
           role:
             user.profile?.headline ||
-            (user.studentType === 'school'
+            (isLiveUserSchool
               ? 'School Explorer · Daily Growth'
               : 'Software & Engineering Scholar'),
           aceId: user.aceId || '1260001',
           batch: user.graduationYear ? `Batch ${user.graduationYear}` : 'Batch 2027',
-          institutionLabel: user.studentType === 'school' ? 'School' : 'College',
+          institutionLabel: isLiveUserSchool ? 'School' : 'College',
           institution: user.college || 'ACE Partner Campus',
           username: user.username || 'student',
           avatar: user.avatar,
@@ -97,10 +105,13 @@ export default function VirtualIdShowcaseSection() {
       : EXAMPLE_PASSES[selectedPreset] || EXAMPLE_PASSES.college;
 
   useEffect(() => {
-    if (liveUserPass) {
+    const liveTrack = isLiveUserSchool ? 'school' : 'college';
+    if (liveUserPass && liveTrack === track) {
       setSelectedPreset('live');
+    } else {
+      setSelectedPreset(track);
     }
-  }, [Boolean(liveUserPass)]);
+  }, [track, Boolean(liveUserPass), isLiveUserSchool]);
 
   useEffect(() => {
     let cancelled = false;
@@ -234,9 +245,9 @@ export default function VirtualIdShowcaseSection() {
 
             <FadeIn inView delay={0.1}>
               <p className="text-[15px] sm:text-base text-[#5C544B] leading-relaxed">
-                Every student milestone flows straight from classroom effort into
-                one scannable credential — stamped with your official ACE ID,
-                institution batch, and live QR verification link.
+                {isSchoolTrack
+                  ? 'Every Class 3–10 school scholar receives a scannable ACE School ID card anchored to solved problems, exam milestones, and daily study streaks.'
+                  : 'Every student milestone flows straight from classroom effort into one scannable credential — stamped with your official ACE ID, institution batch, and live QR verification link.'}
               </p>
             </FadeIn>
 

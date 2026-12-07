@@ -21,6 +21,12 @@ import {
   ArrowRight,
   ShieldCheck,
   Sparkles,
+  BookOpen,
+  Gamepad2,
+  MessageSquare,
+  Calendar,
+  Crown,
+  Bookmark,
 } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
 import { FadeIn } from '../../components/common/MotionPrimitives';
@@ -28,7 +34,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import heroWorkspace8k from '../../assets/hero-workspace-8k.webp';
 
-const FEATURES = [
+const COLLEGE_FEATURES = [
   { icon: LayoutDashboard, title: 'Student Command Hub', desc: 'Unified overview with streaks, readiness rings, and daily sprints.', cat: 'Coding & Tech', accent: 'text-[#FF6B00]', bg: 'bg-[#FFF1E6]', topBar: 'border-t-[#FF6B00]' },
   { icon: Code2, title: 'Live Coding Sync', desc: 'Automatic progress syncing from LeetCode, GitHub & Codeforces.', cat: 'Coding & Tech', accent: 'text-[#FF6B00]', bg: 'bg-[#FFF1E6]', topBar: 'border-t-[#FF6B00]' },
   { icon: FolderGit2, title: 'Project Showcase', desc: 'Publish tech stacks, GitHub links, and engineering impact notes.', cat: 'Portfolio & Resume', accent: 'text-[#57C76F]', bg: 'bg-[#F3FBF3]', topBar: 'border-t-[#57C76F]' },
@@ -45,7 +51,25 @@ const FEATURES = [
   { icon: StickyNote, title: 'Prep & Study Notes', desc: 'Private workspace notes for DSA patterns, classes, and revisions.', cat: 'Coding & Tech', accent: 'text-[#57C76F]', bg: 'bg-[#F3FBF3]', topBar: 'border-t-[#57C76F]' },
 ];
 
-const CATEGORIES = ['All', 'Coding & Tech', 'Portfolio & Resume', 'Growth & Rewards'];
+const SCHOOL_FEATURES = [
+  { icon: BookOpen, title: 'Class-Locked Problems', desc: '100 NCERT/CBSE syllabus questions calibrated exclusively to your class (3–10).', cat: 'Practice & Exams', accent: 'text-[#FF6B00]', bg: 'bg-[#FFF1E6]', topBar: 'border-t-[#FF6B00]' },
+  { icon: Gamepad2, title: 'Brain Games Arcade', desc: 'Mental math sprints and focus puzzles earning +1 ACE Coin per round.', cat: 'Practice & Exams', accent: 'text-[#57C76F]', bg: 'bg-[#F3FBF3]', topBar: 'border-t-[#57C76F]' },
+  { icon: Calendar, title: 'Guided Study Plans', desc: 'Structured syllabus playlists across Maths, Science, English, SST & CS.', cat: 'Practice & Exams', accent: 'text-[#1B1B1B]', bg: 'bg-gray-100', topBar: 'border-t-[#9F8566]' },
+  { icon: ShieldCheck, title: 'Proctored Assessments', desc: 'Fullscreen camera-monitored exams with strict tab/back-exit submission.', cat: 'Practice & Exams', accent: 'text-[#FF6B00]', bg: 'bg-[#FFF1E6]', topBar: 'border-t-[#FF6B00]' },
+  { icon: MessageSquare, title: 'Class Discuss Board', desc: 'Post thoughts, tricks, and solutions right inside any syllabus problem.', cat: 'Study & Community', accent: 'text-[#57C76F]', bg: 'bg-[#F3FBF3]', topBar: 'border-t-[#57C76F]' },
+  { icon: Bookmark, title: 'My Lists (Fav & Best)', desc: 'Save Favorite and Best Questions into personalized revision lists.', cat: 'Study & Community', accent: 'text-[#FF6B00]', bg: 'bg-[#FFF1E6]', topBar: 'border-t-[#FF6B00]' },
+  { icon: Crown, title: 'ACE Premium & Cheatsheets', desc: 'Unlock locked challenge sets, exam mocks, and printable study cheatsheets.', cat: 'Study & Community', accent: 'text-[#1B1B1B]', bg: 'bg-gray-100', topBar: 'border-t-[#9F8566]' },
+  { icon: BarChart3, title: '3-Scope Leaderboard', desc: 'Compare ranks across Same Class, All School Classes, or All ACE Users.', cat: 'Study & Community', accent: 'text-[#57C76F]', bg: 'bg-[#F3FBF3]', topBar: 'border-t-[#57C76F]' },
+  { icon: StickyNote, title: '5-Subject NCERT Mix', desc: 'Balanced chapter practice across Mathematics, Science, English, SST & CS.', cat: 'Practice & Exams', accent: 'text-[#1B1B1B]', bg: 'bg-gray-100', topBar: 'border-t-[#9F8566]' },
+  { icon: Flame, title: 'Sticky Attendance Calendar', desc: 'Monthly problem calendar anchored cleanly beside the scrolling question bank.', cat: 'Rewards & ID', accent: 'text-[#FF6B00]', bg: 'bg-[#FFF1E6]', topBar: 'border-t-[#FF6B00]' },
+  { icon: CheckSquare, title: 'Daily Study Checklists', desc: 'Clear daily homework targets and chapter drills to keep streaks alive.', cat: 'Rewards & ID', accent: 'text-[#57C76F]', bg: 'bg-[#F3FBF3]', topBar: 'border-t-[#57C76F]' },
+  { icon: Trophy, title: 'Difficulty Coin Rewards', desc: 'Earn +1 Easy, +2 Medium, and +3 Hard ACE Coins on every accepted answer.', cat: 'Rewards & ID', accent: 'text-[#FF6B00]', bg: 'bg-[#FFF1E6]', topBar: 'border-t-[#FF6B00]' },
+  { icon: ShoppingBag, title: 'ACE School Store', desc: 'Redeem ACE Coins for ACE Caps, Explorer Bags, Sticker Packs & 30-Day Pro.', cat: 'Rewards & ID', accent: 'text-[#57C76F]', bg: 'bg-[#F3FBF3]', topBar: 'border-t-[#57C76F]' },
+  { icon: LayoutDashboard, title: 'Avatar Studio & School ID', desc: 'Crop your student photo cleanly alongside a scannable Virtual School ID.', cat: 'Rewards & ID', accent: 'text-[#1B1B1B]', bg: 'bg-gray-100', topBar: 'border-t-[#9F8566]' },
+];
+
+const COLLEGE_CATEGORIES = ['All', 'Coding & Tech', 'Portfolio & Resume', 'Growth & Rewards'];
+const SCHOOL_CATEGORIES = ['All', 'Practice & Exams', 'Study & Community', 'Rewards & ID'];
 
 function getVisibleCount(width) {
   if (width >= 1200) return 4;
@@ -54,7 +78,11 @@ function getVisibleCount(width) {
   return 1;
 }
 
-export default function FeaturesSection() {
+export default function FeaturesSection({ track = 'college' }) {
+  const isSchool = track === 'school';
+  const FEATURES = isSchool ? SCHOOL_FEATURES : COLLEGE_FEATURES;
+  const CATEGORIES = isSchool ? SCHOOL_CATEGORIES : COLLEGE_CATEGORIES;
+
   const { isAuthenticated } = useAuth();
   const { openRegister } = useAuthModal();
   const [activeFilter, setActiveFilter] = useState('All');
@@ -66,6 +94,12 @@ export default function FeaturesSection() {
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
+    setActiveFilter('All');
+    setInstantReset(true);
+    setSlideIndex(0);
+  }, [track]);
+
+  useEffect(() => {
     const onResize = () => setVisibleCount(getVisibleCount(window.innerWidth));
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
@@ -73,7 +107,7 @@ export default function FeaturesSection() {
 
   const filtered = useMemo(
     () => (activeFilter === 'All' ? FEATURES : FEATURES.filter((f) => f.cat === activeFilter)),
-    [activeFilter]
+    [activeFilter, FEATURES]
   );
 
   const canSlide = filtered.length > visibleCount;
@@ -151,13 +185,15 @@ export default function FeaturesSection() {
         <FadeIn inView className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div className="max-w-2xl">
             <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#57C76F] block mb-3">
-              02 · WORKSPACE SUITE
+              {isSchool ? '02 · SCHOOL LEARNING SUITE' : '02 · WORKSPACE SUITE'}
             </span>
             <h2 className="font-serif font-semibold text-3xl sm:text-4xl lg:text-5xl text-[#1B1B1B] tracking-tight leading-[1.14]">
-              Modules
+              {isSchool ? 'School Modules' : 'Modules'}
             </h2>
             <p className="text-sm sm:text-base text-[#5C564F] mt-3 leading-relaxed">
-              Designed to replace fragmented notes, spreadsheets, and disconnected coding profiles with one cohesive environment.
+              {isSchool
+                ? 'Designed specifically for Classes 3–10 to unite NCERT syllabus problems, proctored assessments, cheatsheets, and daily practice streaks in one calm workspace.'
+                : 'Designed to replace fragmented notes, spreadsheets, and disconnected coding profiles with one cohesive environment.'}
             </p>
           </div>
 
@@ -266,7 +302,9 @@ export default function FeaturesSection() {
                         </span>
                         <p className="text-sm font-bold text-white leading-snug mb-3">
                           {activeFilter === 'All'
-                            ? 'Complete Student Growth Suite'
+                            ? isSchool
+                              ? 'Complete School Learning Suite'
+                              : 'Complete Student Growth Suite'
                             : activeFilter}
                         </p>
                         <div className="flex items-center justify-between text-[11px] bg-white/[0.06] border border-white/10 rounded-lg px-3 py-2 text-[#E6DDD0] mb-3">
@@ -298,12 +336,22 @@ export default function FeaturesSection() {
                       {/* Center/Right Showcase Copy & Circular Navigation Arrows */}
                       <div className="md:col-span-8 flex flex-col items-start md:pl-4 space-y-3">
                         <h3 className="font-serif text-xl sm:text-2xl lg:text-[1.85rem] font-semibold leading-tight text-white">
-                          Every student tool built into{' '}
-                          <span className="text-[#D8B692]">one calm studio.</span>
+                          {isSchool ? (
+                            <>
+                              Every school study tool built into{' '}
+                              <span className="text-[#D8B692]">one calm studio.</span>
+                            </>
+                          ) : (
+                            <>
+                              Every student tool built into{' '}
+                              <span className="text-[#D8B692]">one calm studio.</span>
+                            </>
+                          )}
                         </h3>
                         <p className="text-xs sm:text-sm text-[#C7BFB5] max-w-xl leading-relaxed">
-                          Track coding platforms, store verified projects and certificates,
-                          build resumes, and earn ACE Coins across every daily milestone.
+                          {isSchool
+                            ? 'Solve class-locked NCERT problems, join discussions, attempt camera-proctored assessments, and redeem ACE Coins for stickers, bags & caps.'
+                            : 'Track coding platforms, store verified projects and certificates, build resumes, and earn ACE Coins across every daily milestone.'}
                         </p>
                         <div className="pt-1 flex items-center gap-3">
                           {isAuthenticated ? (

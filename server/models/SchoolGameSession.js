@@ -42,6 +42,15 @@ const schoolGameSessionSchema = new mongoose.Schema(
       type: Number,
       default: 12,
     },
+    status: {
+      type: String,
+      enum: ['in_progress', 'completed'],
+      default: 'completed',
+    },
+    startedAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
   { timestamps: true }
 );

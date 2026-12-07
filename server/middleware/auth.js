@@ -1,19 +1,23 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 
+const getJwtSecret = () => {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.NODE_ENV !== 'production') return 'ace_secret_dev_key';
+  throw new Error('JWT_SECRET must be set in production');
+};
+
 /**
- * protect – require a valid JWT; attaches req.user = { id, role }
+ * protect – require a valid JWT; attaches fresh req.user from MongoDB.
  */
 exports.protect = async (req, res, next) => {
   try {
     let token;
 
-    // 1. Check Authorization header (Bearer token)
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
-    }
-    // 2. Fallback to cookie
-    else if (req.cookies && req.cookies.ace_token) {
+    } else if (req.cookies && req.cookies.ace_token) {
       token = req.cookies.ace_token;
     }
 
@@ -21,18 +25,26 @@ exports.protect = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Not authorized – no token provided' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ace_secret_dev_key');
+    const decoded = jwt.verify(token, getJwtSecret());
 
-    // Verify user still exists and is active if MongoDB is connected
-    const mongoose = require('mongoose');
-    if (mongoose.connection.readyState === 1) {
-      const user = await User.findById(decoded.id).select('_id role isActive');
-      if (!user || !user.isActive) {
-        return res.status(401).json({ success: false, message: 'User no longer exists or has been deactivated' });
-      }
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ success: false, message: 'Database unavailable' });
     }
 
-    req.user = { id: decoded.id, role: decoded.role || 'student' };
+    const user = await User.findById(decoded.id).select('_id role isActive tokenVersion studentType');
+    if (!user || !user.isActive) {
+      return res.status(401).json({ success: false, message: 'User no longer exists or has been deactivated' });
+    }
+
+    if ((decoded.tv || 0) !== (user.tokenVersion || 0)) {
+      return res.status(401).json({ success: false, message: 'Session expired. Please sign in again.' });
+    }
+
+    req.user = {
+      id: user._id.toString(),
+      role: user.role || 'student',
+      studentType: user.studentType || 'college',
+    };
     next();
   } catch (err) {
     if (err.name === 'JsonWebTokenError') {
@@ -48,7 +60,7 @@ exports.protect = async (req, res, next) => {
 /**
  * optionalAuth – attach req.user if valid token present; otherwise continue
  */
-exports.optionalAuth = async (req, res, next) => {
+exports.optionalAuth = async (req, _res, next) => {
   try {
     let token;
 
@@ -58,18 +70,35 @@ exports.optionalAuth = async (req, res, next) => {
       token = req.cookies.ace_token;
     }
 
-    if (!token) {
+    if (!token || mongoose.connection.readyState !== 1) {
       return next();
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id).select('_id role isActive');
-    if (user && user.isActive) {
-      req.user = { id: decoded.id, role: decoded.role };
+    const decoded = jwt.verify(token, getJwtSecret());
+    const user = await User.findById(decoded.id).select('_id role isActive tokenVersion studentType');
+    if (user && user.isActive && (decoded.tv || 0) === (user.tokenVersion || 0)) {
+      req.user = {
+        id: user._id.toString(),
+        role: user.role,
+        studentType: user.studentType || 'college',
+      };
     }
     next();
   } catch (_err) {
-    // Token invalid – just continue as unauthenticated
     next();
   }
+};
+
+/**
+ * requireSchoolTrack – ensure only school students (or admins) access School endpoints.
+ */
+exports.requireSchoolTrack = (req, res, next) => {
+  if (req.user?.role === 'admin') return next();
+  if (String(req.user?.studentType || '').toLowerCase().includes('school')) {
+    return next();
+  }
+  return res.status(403).json({
+    success: false,
+    message: 'Access restricted: This workspace module is reserved for ACE School (Classes 3–10) students.',
+  });
 };

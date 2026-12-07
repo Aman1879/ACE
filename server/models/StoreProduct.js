@@ -28,4 +28,7 @@ const storeProductSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+storeProductSchema.index({ isAvailable: 1, isFeatured: -1, createdAt: -1 });
+storeProductSchema.index({ category: 1, isAvailable: 1 });
+
 module.exports = mongoose.model('StoreProduct', storeProductSchema);

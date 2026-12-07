@@ -30,6 +30,7 @@ const codingProfileSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-codingProfileSchema.index({ user: 1 });
+codingProfileSchema.index({ user: 1, platform: 1 });
+codingProfileSchema.index({ user: 1, createdAt: -1 });
 
 module.exports = mongoose.model('CodingProfile', codingProfileSchema);

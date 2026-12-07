@@ -5,9 +5,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import { FadeIn } from '../../components/common/MotionPrimitives';
 
-export default function CTASection() {
+export default function CTASection({ track = 'college' }) {
   const { isAuthenticated } = useAuth();
   const { openLogin, openRegister } = useAuthModal();
+  const isSchool = track === 'school';
 
   return (
     <section
@@ -31,7 +32,7 @@ export default function CTASection() {
 
             <div className="relative z-10 space-y-6">
               <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#FFA116] block">
-                07 · BEGIN YOUR JOURNEY
+                {isSchool ? '07 · BEGIN YOUR SCHOOL JOURNEY' : '07 · BEGIN YOUR JOURNEY'}
               </span>
 
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-xs font-semibold text-[#E8DFD2]">
@@ -40,11 +41,13 @@ export default function CTASection() {
               </div>
 
               <h2 className="font-serif font-semibold text-3xl sm:text-5xl text-white max-w-2xl mx-auto tracking-tight leading-[1.13]">
-                Your Journey Begins Here.
+                {isSchool ? 'Your Class Mastery Starts Here.' : 'Your Journey Begins Here.'}
               </h2>
 
               <p className="text-sm sm:text-base text-[#B8B0A6] max-w-xl mx-auto leading-relaxed">
-                Unify your LeetCode ratings, GitHub commits, projects, streaks, and ATS resumes in one focused studio built for student engineers.
+                {isSchool
+                  ? 'Unify 100 syllabus problems per class, study plans, camera-proctored assessments, cheatsheets, and ACE Store rewards built for Classes 3–10.'
+                  : 'Unify your LeetCode ratings, GitHub commits, projects, streaks, and ATS resumes in one focused studio built for student engineers.'}
               </p>
 
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">

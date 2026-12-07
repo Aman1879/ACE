@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { GraduationCap, School } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import WorkspacePhotoStage from '../../components/landing/WorkspacePhotoStage';
@@ -8,11 +9,12 @@ import heroWorkspace8k from '../../assets/hero-workspace-8k.webp';
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
-export default function HeroSection() {
+export default function HeroSection({ track = 'college', onSelectTrack = null }) {
   const { isAuthenticated } = useAuth();
   const { openRegister } = useAuthModal();
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [lampOn, setLampOn] = useState(false);
+  const isSchool = track === 'school';
 
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -48,6 +50,8 @@ export default function HeroSection() {
           onLampHoverStart={() => setLampOn(true)}
           onLampHoverEnd={() => setLampOn(false)}
           onLampToggle={() => setLampOn((prev) => !prev)}
+          track={track}
+          onSelectTrack={onSelectTrack}
         />
 
         {/* Delicate left vignette matching the reference chiaroscuro wall depth */}
@@ -80,22 +84,55 @@ export default function HeroSection() {
       {/* ─── FOREGROUND EDITORIAL COPY (LEFT COLUMN matching Reference Layout) ─ */}
       <div className="relative z-20 pointer-events-none flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-10 flex flex-col justify-center lg:pt-8">
         <div className="pointer-events-auto max-w-xl lg:max-w-[420px] xl:max-w-[505px] py-6 sm:py-8 lg:py-0 space-y-5">
+          {onSelectTrack && (
+            <div className="lg:hidden inline-flex items-center gap-1 p-1 rounded-xl bg-[#191410]/90 border border-[#C6A57D]/35">
+              {[
+                { id: 'college', label: 'College', icon: GraduationCap },
+                { id: 'school', label: 'School', icon: School },
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = track === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectTrack(item.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#D8B692] text-[#14100D] shadow-sm'
+                        : 'text-[#C8C0B6] hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <motion.div
+            key={`eyebrow-${track}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.24, ease: HERO_EASE }}
+            transition={{ duration: 0.45, ease: HERO_EASE }}
             className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.26em] text-[#D7B58B]"
           >
-            ACADEMIC &amp; CAREER ENGINE
+            {isSchool
+              ? 'SCHOOL LEARNING ENGINE · CLASSES 3–10'
+              : 'ACADEMIC & CAREER ENGINE'}
           </motion.div>
 
           <h1 className="font-serif font-semibold text-[2.15rem] sm:text-[3.1rem] lg:text-[3.15rem] xl:text-[3.65rem] text-[#F7F4EE] leading-[1.09] tracking-[-0.015em]">
-            {['Your Journey.', 'Your Growth.', 'Your Future.'].map((line, i) => (
+            {(isSchool
+              ? ['Your Class.', 'Your Mastery.', 'Your Future.']
+              : ['Your Journey.', 'Your Growth.', 'Your Future.']
+            ).map((line, i) => (
               <motion.span
-                key={line}
+                key={`${track}-${line}`}
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.72, delay: 0.36 + i * 0.13, ease: HERO_EASE }}
+                transition={{ duration: 0.55, delay: 0.1 + i * 0.1, ease: HERO_EASE }}
                 className="block sm:whitespace-nowrap"
               >
                 {line}
@@ -104,13 +141,15 @@ export default function HeroSection() {
           </h1>
 
           <motion.p
+            key={`desc-${track}`}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.78, ease: HERO_EASE }}
+            transition={{ duration: 0.55, delay: 0.2, ease: HERO_EASE }}
             className="text-sm sm:text-[15px] text-[#C8C0B6] leading-[1.7] max-w-md font-normal"
           >
-            One unified platform to manage your academic achievements, track coding progress, build
-            your portfolio and take control of your career journey.
+            {isSchool
+              ? 'One focused school studio with 100 syllabus problems per class, guided study plans, proctored assessments, brain games, and class leaderboards.'
+              : 'One unified platform to manage your academic achievements, track coding progress, build your portfolio and take control of your career journey.'}
           </motion.p>
 
           {/* Reference Button Styling: Warm Architectural Taupe Fill + 1px Bordered Button */}
@@ -164,6 +203,8 @@ export default function HeroSection() {
             onLampHoverStart={() => setLampOn(true)}
             onLampHoverEnd={() => setLampOn(false)}
             onLampToggle={() => setLampOn((prev) => !prev)}
+            track={track}
+            onSelectTrack={onSelectTrack}
           />
         </div>
       </div>

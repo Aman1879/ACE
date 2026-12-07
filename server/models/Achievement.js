@@ -26,6 +26,7 @@ const achievementSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-achievementSchema.index({ user: 1 });
+achievementSchema.index({ user: 1, createdAt: -1 });
+achievementSchema.index({ user: 1, isPublic: 1 });
 
 module.exports = mongoose.model('Achievement', achievementSchema);

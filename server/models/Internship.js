@@ -38,6 +38,7 @@ const internshipSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-internshipSchema.index({ user: 1 });
+internshipSchema.index({ user: 1, createdAt: -1 });
+internshipSchema.index({ user: 1, isPublic: 1 });
 
 module.exports = mongoose.model('Internship', internshipSchema);

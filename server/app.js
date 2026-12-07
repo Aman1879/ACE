@@ -1,6 +1,7 @@
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
+const mongoose = require('mongoose');
 const helmet = require('helmet');
 const cors = require('cors');
 const morgan = require('morgan');
@@ -9,17 +10,51 @@ const rateLimit = require('express-rate-limit');
 
 const app = express();
 
+// Trust first proxy (Nginx / Render / Railway / Cloudflare) for accurate rate-limit IPs
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // ─── Security Middleware ────────────────────────────────────────────────────
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
+const allowedOrigins = String(process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(null, false);
+  },
   credentials: true,
 }));
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
 app.use(mongoSanitize());
+
+// Lightweight HTTP cookie parser so httpOnly ace_token cookies work seamlessly
+app.use((req, _res, next) => {
+  const header = req.headers.cookie;
+  const cookies = {};
+  if (header) {
+    header.split(';').forEach((pair) => {
+      const idx = pair.indexOf('=');
+      if (idx > -1) {
+        const key = pair.slice(0, idx).trim();
+        const val = pair.slice(idx + 1).trim();
+        try {
+          cookies[key] = decodeURIComponent(val);
+        } catch {
+          cookies[key] = val;
+        }
+      }
+    });
+  }
+  req.cookies = cookies;
+  next();
+});
 
 // ─── Request Logging ────────────────────────────────────────────────────────
 if (process.env.NODE_ENV === 'development') {
@@ -30,16 +65,35 @@ if (process.env.NODE_ENV === 'development') {
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// ─── Auth Rate Limiter ──────────────────────────────────────────────────────
+// ─── Health Check ───────────────────────────────────────────────────────────
+app.get('/api/health', (_req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
+  return res.status(dbReady ? 200 : 503).json({
+    success: dbReady,
+    status: dbReady ? 'ok' : 'degraded',
+    database: dbReady ? 'connected' : 'disconnected',
+    uptimeSec: Math.round(process.uptime()),
+  });
+});
+
+// ─── Rate Limiters ──────────────────────────────────────────────────────────
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
+  windowMs: 15 * 60 * 1000,
   max: 300,
   message: { success: false, message: 'Too many requests from this IP, please try again after 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,
 });
 
-// ─── Offline DB Graceful Interceptor ─────────────────────────────────────────
+const publicContactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { success: false, message: 'Too many contact messages. Please wait before sending again.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// ─── DB Connectivity Guard (Fail-Closed when DB Disconnected) ───────────────
 const offlineFallback = require('./middleware/offlineFallback');
 app.use('/api', offlineFallback);
 
@@ -83,6 +137,7 @@ app.use('/api/store',         storeRoutes);
 app.use('/api/leaderboard',   leaderboardRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin',         adminRoutes);
+app.use('/api/public/users/:username/contact', publicContactLimiter);
 app.use('/api/public',        publicRoutes);
 app.use('/api/school',        schoolRoutes);
 

@@ -1,5 +1,6 @@
 import React, { useRef, useState, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { GraduationCap, School } from 'lucide-react';
 import heroWorkspace8k from '../../assets/hero-workspace-8k.webp';
 import LaptopDashboardScreen from './LaptopDashboardScreen';
 
@@ -27,6 +28,8 @@ export default function WorkspacePhotoStage({
   onLampHoverStart = null,
   onLampHoverEnd = null,
   onLampToggle = null,
+  track = 'college',
+  onSelectTrack = null,
 }) {
   const containerRef = useRef(null);
   const [box, setBox] = useState({
@@ -286,7 +289,7 @@ export default function WorkspacePhotoStage({
               borderRadius: '4px 4px 1px 1px',
             }}
           >
-            <LaptopDashboardScreen lampOn={lampOn} />
+            <LaptopDashboardScreen lampOn={lampOn} track={track} />
 
             {/* Glass Screen Reflection enhanced smoothly when pendant light hits laptop */}
             <motion.div
@@ -347,6 +350,92 @@ export default function WorkspacePhotoStage({
               )}
             </AnimatePresence>
           </div>
+
+          {/* ─── ARCHITECTURAL WALL SWITCH ABOVE THE SOFA (College / School Track Toggle) ─── */}
+          {onSelectTrack && (
+            <div
+              role="radiogroup"
+              aria-label="Switch ACE Studio Mode between College and School"
+              className="absolute z-30 pointer-events-auto select-none"
+              style={{
+                left: 1017,
+                top: 292,
+                width: 118,
+              }}
+            >
+              {/* Soft ambient wall glow cast by the wall plate */}
+              <div
+                aria-hidden="true"
+                className="absolute -inset-2 rounded-xl pointer-events-none transition-all duration-500"
+                style={{
+                  background:
+                    track === 'school'
+                      ? 'radial-gradient(ellipse at center, rgba(255,161,22,0.16) 0%, transparent 72%)'
+                      : 'radial-gradient(ellipse at center, rgba(216,182,146,0.12) 0%, transparent 72%)',
+                }}
+              />
+
+              {/* Brushed Bronze & Smoked Espresso Wall Faceplate */}
+              <div className="relative rounded-[8px] bg-[#191410]/95 border border-[#C6A57D]/45 shadow-[0_8px_20px_rgba(0,0,0,0.72),0_1px_0_rgba(255,236,210,0.14)_inset] px-1.5 pt-1 pb-1 backdrop-blur-sm">
+                {/* Brass recessed micro-screws left & right */}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-1.5 top-[5px] w-[2.5px] h-[2.5px] rounded-full bg-[#8D7152]/75 ring-1 ring-black/40"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1.5 top-[5px] w-[2.5px] h-[2.5px] rounded-full bg-[#8D7152]/75 ring-1 ring-black/40"
+                />
+
+                <div className="text-[5.5px] font-mono font-bold uppercase tracking-[0.18em] text-[#D8B692]/80 text-center leading-none mb-1">
+                  Mode Switch
+                </div>
+
+                {/* Tactile Double Rocker Cavity */}
+                <div className="grid grid-cols-2 gap-[2px] p-[2px] rounded-[5px] bg-[#0F0C0A] border border-white/10 shadow-[inset_0_2px_4px_rgba(0,0,0,0.75)]">
+                  {[
+                    {
+                      id: 'college',
+                      label: 'College',
+                      icon: GraduationCap,
+                      ledColor: 'bg-[#57C76F] shadow-[0_0_5px_rgba(87,199,111,0.9)]',
+                    },
+                    {
+                      id: 'school',
+                      label: 'School',
+                      icon: School,
+                      ledColor: 'bg-[#FFA116] shadow-[0_0_5px_rgba(255,161,22,0.95)]',
+                    },
+                  ].map((option) => {
+                    const Icon = option.icon;
+                    const active = track === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => onSelectTrack(option.id)}
+                        className={`relative flex items-center justify-center gap-[3px] py-[4px] px-1 rounded-[3.5px] text-[7.5px] font-bold tracking-wide transition-all duration-200 cursor-pointer ${
+                          active
+                            ? 'bg-gradient-to-b from-[#DFC09D] to-[#A6845E] text-[#14100D] shadow-[0_2px_5px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.45)] -translate-y-[0.5px]'
+                            : 'bg-[#1B1612] text-[#9E9489] hover:text-[#EAE2D6] hover:bg-[#241D18]'
+                        }`}
+                      >
+                        <span
+                          className={`w-1 h-1 rounded-full shrink-0 transition-all ${
+                            active ? option.ledColor : 'bg-white/15'
+                          }`}
+                        />
+                        <Icon className="w-[8.5px] h-[8.5px] shrink-0" />
+                        <span>{option.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </motion.div>
     </div>

@@ -32,6 +32,7 @@ const certificateSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-certificateSchema.index({ user: 1 });
+certificateSchema.index({ user: 1, createdAt: -1 });
+certificateSchema.index({ user: 1, isPublic: 1 });
 
 module.exports = mongoose.model('Certificate', certificateSchema);

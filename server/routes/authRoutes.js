@@ -13,6 +13,7 @@ const {
   resetPasswordWithOtp,
   resetPassword,
   changePassword,
+  deleteMyAccount,
 } = require('../controllers/authController');
 
 // Public routes
@@ -83,5 +84,6 @@ router.put(
   ],
   changePassword
 );
+router.delete('/me', protect, deleteMyAccount);
 
 module.exports = router;

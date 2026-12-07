@@ -27,11 +27,12 @@ const tokenTransactionSchema = new mongoose.Schema(
     },
     balanceBefore: { type: Number },
     balanceAfter:  { type: Number },
+    idempotencyKey:{ type: String, sparse: true, unique: true },
   },
   { timestamps: true }
 );
 
-tokenTransactionSchema.index({ user: 1 });
 tokenTransactionSchema.index({ user: 1, createdAt: -1 });
+tokenTransactionSchema.index({ user: 1, activityType: 1, createdAt: -1 });
 
 module.exports = mongoose.model('TokenTransaction', tokenTransactionSchema);

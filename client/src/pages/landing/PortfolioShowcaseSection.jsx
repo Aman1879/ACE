@@ -18,15 +18,16 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import { FadeIn, LeetCodeRing, EASE_PREMIUM } from '../../components/common/MotionPrimitives';
 
-export default function PortfolioShowcaseSection() {
+export default function PortfolioShowcaseSection({ track = 'college' }) {
   const { user, isAuthenticated } = useAuth();
   const { openLogin, openRegister } = useAuthModal();
   const [activeTab, setActiveTab] = useState('overview');
+  const isSchool = track === 'school';
 
   const publicUrl =
     isAuthenticated && user?.username ? `/u/${user.username}` : '/register';
 
-  const pillars = [
+  const collegePillars = [
     {
       icon: ShieldCheck,
       title: 'Activity-Backed Proof',
@@ -44,27 +45,69 @@ export default function PortfolioShowcaseSection() {
     },
   ];
 
-  const sampleProjects = [
+  const schoolPillars = [
     {
-      title: 'Distributed Raft KV Store',
-      stack: 'Go · gRPC · BoltDB',
-      metrics: '48k ops/s · Fault-tolerant consensus',
-      badge: 'Verified Repo',
+      icon: ShieldCheck,
+      title: 'Verified Class Progress',
+      desc: 'Live problem-solving counts across Easy, Medium & Hard NCERT difficulty alongside daily attendance.',
     },
     {
-      title: 'AI ATS Resume Architect',
-      stack: 'React · Node.js · MongoDB',
-      metrics: 'Real-time keyword parsing & PDF export',
-      badge: 'Featured Build',
+      icon: Globe,
+      title: 'Clean Student Profile Link',
+      desc: 'Share one tidy profile (/u/handle) linked right to the QR code on your Virtual School ID card.',
+    },
+    {
+      icon: Award,
+      title: 'Assessments & Honor Badges',
+      desc: 'Proctored exam scores, completed Study Plans, and 3-scope leaderboard placements built cleanly.',
     },
   ];
 
-  const sampleBadges = [
-    { name: 'Coding Pioneer', icon: '💻', detail: '400+ Verified DSA Solves' },
-    { name: 'Algorithm Ace', icon: '⚡', detail: 'Top 8% Contest Rating' },
-    { name: '27-Day Streak', icon: '🔥', detail: 'Zero Missed Days' },
-    { name: 'Open Source Builder', icon: '🚀', detail: '140+ GitHub Commits' },
-  ];
+  const pillars = isSchool ? schoolPillars : collegePillars;
+
+  const sampleProjects = isSchool
+    ? [
+        {
+          title: 'Fractions, Integers & Geometry Sprint',
+          stack: 'Mathematics · NCERT Class 7',
+          metrics: '35 / 35 Solved · 100% Completion',
+          badge: 'Subject Mastered',
+        },
+        {
+          title: 'Heat, Light & Motion Proctored Mock',
+          stack: 'Science & Logic · Term Exam',
+          metrics: '96% Accuracy · Fullscreen Verified',
+          badge: 'Top Score',
+        },
+      ]
+    : [
+        {
+          title: 'Distributed Raft KV Store',
+          stack: 'Go · gRPC · BoltDB',
+          metrics: '48k ops/s · Fault-tolerant consensus',
+          badge: 'Verified Repo',
+        },
+        {
+          title: 'AI ATS Resume Architect',
+          stack: 'React · Node.js · MongoDB',
+          metrics: 'Real-time keyword parsing & PDF export',
+          badge: 'Featured Build',
+        },
+      ];
+
+  const sampleBadges = isSchool
+    ? [
+        { name: 'Class 7 Scholar', icon: '🏅', detail: '86/100 Syllabus Solves' },
+        { name: 'Assessment Ace', icon: '🛡️', detail: '92% Avg Proctored Score' },
+        { name: '28-Day Streak', icon: '🔥', detail: 'Zero Missed Days' },
+        { name: 'Brain Game Champ', icon: '🎮', detail: '45+ Quick Math Rounds' },
+      ]
+    : [
+        { name: 'Coding Pioneer', icon: '💻', detail: '400+ Verified DSA Solves' },
+        { name: 'Algorithm Ace', icon: '⚡', detail: 'Top 8% Contest Rating' },
+        { name: '27-Day Streak', icon: '🔥', detail: 'Zero Missed Days' },
+        { name: 'Open Source Builder', icon: '🚀', detail: '140+ GitHub Commits' },
+      ];
 
   return (
     <section
@@ -77,13 +120,17 @@ export default function PortfolioShowcaseSection() {
           <div className="lg:col-span-5 space-y-7">
             <FadeIn inView>
               <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#FF6B00] block mb-3">
-                06 · PUBLIC STUDENT PORTFOLIO
+                {isSchool ? '06 · PUBLIC SCHOOL DOSSIER' : '06 · PUBLIC STUDENT PORTFOLIO'}
               </span>
               <h2 className="font-serif font-semibold text-3xl sm:text-4xl lg:text-5xl text-[#1B1B1B] tracking-tight leading-[1.13]">
-                One Shareable Link. Zero Empty Claims.
+                {isSchool
+                  ? 'One Clean Profile. Real Academic Effort.'
+                  : 'One Shareable Link. Zero Empty Claims.'}
               </h2>
               <p className="text-sm sm:text-base text-[#5C564F] mt-4 leading-relaxed">
-                Every student receives a clean, instant public dossier showcasing verified coding metrics, projects, badges, and growth velocity in one memorable link.
+                {isSchool
+                  ? 'Every school scholar gets a clean, parent-ready dossier highlighting solved class problems, exam badges, streaks, and leaderboard standing.'
+                  : 'Every student receives a clean, instant public dossier showcasing verified coding metrics, projects, badges, and growth velocity in one memorable link.'}
               </p>
             </FadeIn>
 
@@ -162,7 +209,9 @@ export default function PortfolioShowcaseSection() {
 
                   <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-black/35 border border-white/10 text-[11px] font-mono text-[#D8B692] max-w-full overflow-hidden">
                     <Globe className="w-3 h-3 text-[#57C76F] shrink-0" />
-                    <span className="truncate">ace.dev/u/aman-kumar</span>
+                    <span className="truncate">
+                      {isSchool ? 'ace.dev/u/ananya-sharma' : 'ace.dev/u/aman-kumar'}
+                    </span>
                   </div>
 
                   <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#57C76F]">
@@ -177,19 +226,21 @@ export default function PortfolioShowcaseSection() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
                     <div className="flex items-center gap-3.5">
                       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#FFA116] text-white font-bold text-base flex items-center justify-center shadow-orange shrink-0">
-                        AK
+                        {isSchool ? 'AS' : 'AK'}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-base sm:text-lg font-bold text-white">
-                            Aman Kumar
+                            {isSchool ? 'Ananya Sharma' : 'Aman Kumar'}
                           </h3>
                           <span className="px-2 py-0.5 rounded-full bg-[#57C76F]/15 border border-[#57C76F]/30 text-[10px] font-semibold text-[#57C76F]">
                             Verified
                           </span>
                         </div>
                         <p className="text-xs text-[#B8B0A6]">
-                          B.Tech Computer Science &apos;26 · IIT Delhi
+                          {isSchool
+                            ? 'Class 7 CBSE · Delhi Public School'
+                            : "B.Tech Computer Science '26 · IIT Delhi"}
                         </p>
                       </div>
                     </div>
@@ -197,11 +248,11 @@ export default function PortfolioShowcaseSection() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FF6B00]/15 border border-[#FF6B00]/30 text-[11px] font-semibold text-[#FFA116]">
                         <Flame className="w-3.5 h-3.5 text-[#FF6B00]" />
-                        Day 27 Streak
+                        {isSchool ? 'Day 28 Streak' : 'Day 27 Streak'}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-white">
                         <Trophy className="w-3.5 h-3.5 text-[#57C76F]" />
-                        Lvl 14 · 4,820 XP
+                        {isSchool ? 'Lvl 9 · 2,140 XP' : 'Lvl 14 · 4,820 XP'}
                       </span>
                     </div>
                   </div>
@@ -210,7 +261,7 @@ export default function PortfolioShowcaseSection() {
                   <div className="flex items-center gap-1.5 p-1 rounded-xl bg-black/30 border border-white/10 w-fit">
                     {[
                       { id: 'overview', label: 'Overview' },
-                      { id: 'projects', label: 'Projects (2)' },
+                      { id: 'projects', label: isSchool ? 'Subjects (2)' : 'Projects (2)' },
                       { id: 'badges', label: 'Badges (4)' },
                     ].map((tab) => (
                       <button
@@ -232,7 +283,7 @@ export default function PortfolioShowcaseSection() {
                   <AnimatePresence mode="wait">
                     {activeTab === 'overview' && (
                       <motion.div
-                        key="overview"
+                        key={`overview-${track}`}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
@@ -241,10 +292,10 @@ export default function PortfolioShowcaseSection() {
                       >
                         <div className="sm:col-span-5 flex items-center justify-center p-4 rounded-xl bg-white/[0.03] border border-white/10">
                           <LeetCodeRing
-                            easy={224}
-                            medium={170}
-                            hard={44}
-                            total={438}
+                            easy={isSchool ? 42 : 224}
+                            medium={isSchool ? 31 : 170}
+                            hard={isSchool ? 13 : 44}
+                            total={isSchool ? 86 : 438}
                             size={120}
                             strokeWidth={9}
                             dark
@@ -256,10 +307,12 @@ export default function PortfolioShowcaseSection() {
                           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between">
                             <div>
                               <span className="text-[11px] uppercase tracking-wider text-gray-400 block">
-                                LeetCode Sync
+                                {isSchool ? 'Assessment Standing' : 'LeetCode Sync'}
                               </span>
                               <span className="text-sm font-bold text-white">
-                                Top 8.4% Contest Rating
+                                {isSchool
+                                  ? '92% Avg Proctored Score'
+                                  : 'Top 8.4% Contest Rating'}
                               </span>
                             </div>
                             <Code2 className="w-5 h-5 text-[#FFA116]" />
@@ -268,20 +321,29 @@ export default function PortfolioShowcaseSection() {
                           <div className="grid grid-cols-3 gap-2 text-center">
                             <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
                               <span className="text-[10px] text-gray-400 block">Easy</span>
-                              <span className="text-sm font-bold font-mono text-[#57C76F]">224</span>
+                              <span className="text-sm font-bold font-mono text-[#57C76F]">
+                                {isSchool ? 42 : 224}
+                              </span>
                             </div>
                             <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
                               <span className="text-[10px] text-gray-400 block">Medium</span>
-                              <span className="text-sm font-bold font-mono text-[#FFA116]">170</span>
+                              <span className="text-sm font-bold font-mono text-[#FFA116]">
+                                {isSchool ? 31 : 170}
+                              </span>
                             </div>
                             <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
                               <span className="text-[10px] text-gray-400 block">Hard</span>
-                              <span className="text-sm font-bold font-mono text-[#EF4444]">44</span>
+                              <span className="text-sm font-bold font-mono text-[#EF4444]">
+                                {isSchool ? 13 : 44}
+                              </span>
                             </div>
                           </div>
 
                           <div className="flex flex-wrap gap-1.5 pt-1">
-                            {['Coding Pioneer', 'Algorithm Ace', 'GitHub Synced'].map((chip) => (
+                            {(isSchool
+                              ? ['Class 7 Topper', 'Proctored Ready', 'Cheatsheet Pro']
+                              : ['Coding Pioneer', 'Algorithm Ace', 'GitHub Synced']
+                            ).map((chip) => (
                               <span
                                 key={chip}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/[0.05] border border-white/10 text-[11px] text-[#E6DFD3]"

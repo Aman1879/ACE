@@ -580,9 +580,8 @@ export default function ProfilePage() {
                           <span className="text-xs text-[#7A7168] truncate">{row.value}</span>
                         </div>
                         <ArrowRight
-                          className={`w-4 h-4 text-[#9F8566] shrink-0 transition-transform ${
-                            open ? 'rotate-90 text-[#FF6B00]' : ''
-                          }`}
+                          className={`w-4 h-4 text-[#9F8566] shrink-0 transition-transform ${open ? 'rotate-90 text-[#FF6B00]' : ''
+                            }`}
                         />
                       </button>
 
@@ -661,8 +660,7 @@ export default function ProfilePage() {
 
                 <p className="text-xs text-[#4C463F] leading-relaxed">
                   {formData.bio ||
-                    `Focused ${
-                      isSchoolStudent ? `Class ${formData.grade}` : 'ACE'
+                    `Focused ${isSchoolStudent ? `Class ${formData.grade}` : 'ACE'
                     } learner practicing daily on Academic & Career Engine.`}
                 </p>
 
@@ -903,10 +901,10 @@ export default function ProfilePage() {
                               cell.intensity === 0
                                 ? 'bg-[#EFE9DF]'
                                 : cell.intensity === 2
-                                ? 'bg-[#7CE08E]'
-                                : cell.intensity === 3
-                                ? 'bg-[#57C76F]'
-                                : 'bg-[#2E8F43]';
+                                  ? 'bg-[#7CE08E]'
+                                  : cell.intensity === 3
+                                    ? 'bg-[#57C76F]'
+                                    : 'bg-[#2E8F43]';
                             return (
                               <span
                                 key={cell.date}
@@ -942,11 +940,10 @@ export default function ProfilePage() {
                           key={t.id}
                           type="button"
                           onClick={() => setActivityTab(t.id)}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                            active
-                              ? 'bg-[#171310] text-white'
-                              : 'text-[#5C544B] hover:bg-[#EFE9DF]'
-                          }`}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${active
+                            ? 'bg-[#171310] text-white'
+                            : 'text-[#5C544B] hover:bg-[#EFE9DF]'
+                            }`}
                         >
                           <Icon className="w-3.5 h-3.5 text-[#FF6B00]" />
                           <span>{t.label}</span>

@@ -32,6 +32,7 @@ const skillSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-skillSchema.index({ user: 1 });
+skillSchema.index({ user: 1, createdAt: -1 });
+skillSchema.index({ user: 1, category: 1 });
 
 module.exports = mongoose.model('Skill', skillSchema);

@@ -93,8 +93,10 @@ exports.sendVerificationCode = async (req, res, next) => {
       expiresInSeconds: 600,
       deliveryMode: emailResult.deliveryMode,
       ...(emailResult.previewUrl ? { previewUrl: emailResult.previewUrl } : {}),
-      // In non-SMTP sandbox/dev mode, expose preview OTP clearly so developers can test cleanly
-      ...(emailResult.deliveryMode !== 'smtp' && process.env.NODE_ENV !== 'production'
+      // In local development only (when SMTP isn't active), expose sandboxCode for dev testing
+      ...(emailResult.deliveryMode !== 'smtp' &&
+      process.env.NODE_ENV === 'development' &&
+      process.env.ENABLE_OTP_SANDBOX !== 'false'
         ? { sandboxCode: otpCode }
         : {}),
     };
@@ -354,6 +356,9 @@ exports.getMe = async (req, res, next) => {
     }
     const profile = await Profile.findOne({ user: req.user.id });
     const userObj = user ? user.toObject() : {};
+    if (!userObj.avatar && profile?.avatar) {
+      userObj.avatar = profile.avatar;
+    }
     return successResponse(res, { ...userObj, profile }, 'User fetched successfully');
   } catch (err) {
     next(err);
@@ -405,7 +410,9 @@ exports.forgotPassword = async (req, res, next) => {
       expiresInSeconds: 900,
       deliveryMode: emailResult.deliveryMode,
       ...(emailResult.previewUrl ? { previewUrl: emailResult.previewUrl } : {}),
-      ...(emailResult.deliveryMode !== 'smtp' && process.env.NODE_ENV !== 'production'
+      ...(emailResult.deliveryMode !== 'smtp' &&
+      process.env.NODE_ENV === 'development' &&
+      process.env.ENABLE_OTP_SANDBOX !== 'false'
         ? { sandboxCode: otpCode }
         : {}),
     };
@@ -421,9 +428,10 @@ exports.forgotPassword = async (req, res, next) => {
   }
 };
 
-// Helper to apply a new password and clear reset fields cleanly
+// Helper to apply a new password, revoke existing JWTs, and clear reset fields cleanly
 const applyPasswordReset = async (user, newPassword) => {
   user.password = newPassword;
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
   user.resetPasswordOtpHash = undefined;
   user.resetPasswordTokenHash = undefined;
   user.resetPasswordExpiresAt = undefined;
@@ -510,6 +518,9 @@ exports.changePassword = async (req, res, next) => {
 
     const { currentPassword, newPassword } = req.body;
     const user = await User.findById(req.user.id).select('+password');
+    if (!user) {
+      return errorResponse(res, 'User not found', 404);
+    }
 
     const isMatch = await user.comparePassword(currentPassword);
     if (!isMatch) {
@@ -517,9 +528,94 @@ exports.changePassword = async (req, res, next) => {
     }
 
     user.password = newPassword;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
     return successResponse(res, null, 'Password changed successfully');
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── @route  DELETE /api/auth/me ─────────────────────────────────────────────
+exports.deleteMyAccount = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const password = String(req.body?.password || '');
+    if (!password) {
+      return errorResponse(res, 'Please enter your current password to confirm account deletion.', 400);
+    }
+
+    const user = await User.findById(userId).select('+password');
+    if (!user) {
+      return errorResponse(res, 'User not found', 404);
+    }
+
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return errorResponse(res, 'Incorrect password. Account deletion cancelled.', 401);
+    }
+
+    const CodingProfile = require('../models/CodingProfile');
+    const CodingSolve = require('../models/CodingSolve');
+    const Project = require('../models/Project');
+    const Certificate = require('../models/Certificate');
+    const Goal = require('../models/Goal');
+    const Internship = require('../models/Internship');
+    const PlacementApplication = require('../models/PlacementApplication');
+    const Note = require('../models/Note');
+    const Resume = require('../models/Resume');
+    const Skill = require('../models/Skill');
+    const StoreOrder = require('../models/StoreOrder');
+    const TokenTransaction = require('../models/TokenTransaction');
+    const XPTransaction = require('../models/XPTransaction');
+    const Notification = require('../models/Notification');
+    const UserBadge = require('../models/UserBadge');
+    const SchoolAttempt = require('../models/SchoolAttempt');
+    const SchoolAssessmentAttempt = require('../models/SchoolAssessmentAttempt');
+    const SchoolDailyProgress = require('../models/SchoolDailyProgress');
+    const SchoolDiscussion = require('../models/SchoolDiscussion');
+    const SchoolGameSession = require('../models/SchoolGameSession');
+    const SchoolQuestionList = require('../models/SchoolQuestionList');
+    const SchoolStudyPlanEnrollment = require('../models/SchoolStudyPlanEnrollment');
+
+    await Promise.all([
+      Profile.deleteMany({ user: userId }),
+      Streak.deleteMany({ user: userId }),
+      Achievement.deleteMany({ user: userId }),
+      CodingProfile.deleteMany({ user: userId }),
+      CodingSolve.deleteMany({ user: userId }),
+      Project.deleteMany({ user: userId }),
+      Certificate.deleteMany({ user: userId }),
+      Goal.deleteMany({ user: userId }),
+      Internship.deleteMany({ user: userId }),
+      PlacementApplication.deleteMany({ user: userId }),
+      Note.deleteMany({ user: userId }),
+      Resume.deleteMany({ user: userId }),
+      Skill.deleteMany({ user: userId }),
+      StoreOrder.deleteMany({ user: userId }),
+      TokenTransaction.deleteMany({ user: userId }),
+      XPTransaction.deleteMany({ user: userId }),
+      Notification.deleteMany({ user: userId }),
+      UserBadge.deleteMany({ user: userId }),
+      SchoolAttempt.deleteMany({ user: userId }),
+      SchoolAssessmentAttempt.deleteMany({ user: userId }),
+      SchoolDailyProgress.deleteMany({ user: userId }),
+      SchoolDiscussion.deleteMany({ user: userId }),
+      SchoolGameSession.deleteMany({ user: userId }),
+      SchoolQuestionList.deleteMany({ user: userId }),
+      SchoolStudyPlanEnrollment.deleteMany({ user: userId }),
+      EmailVerification.deleteMany({ email: user.email }),
+    ]);
+
+    await User.deleteOne({ _id: userId });
+
+    res.cookie('ace_token', 'none', {
+      expires: new Date(Date.now() + 1000),
+      httpOnly: true,
+    });
+
+    return successResponse(res, null, 'Account and associated student records permanently deleted.');
   } catch (err) {
     next(err);
   }

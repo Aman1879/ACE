@@ -46,6 +46,7 @@ const placementApplicationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-placementApplicationSchema.index({ user: 1 });
+placementApplicationSchema.index({ user: 1, createdAt: -1 });
+placementApplicationSchema.index({ user: 1, status: 1 });
 
 module.exports = mongoose.model('PlacementApplication', placementApplicationSchema);

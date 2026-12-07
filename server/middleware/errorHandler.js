@@ -2,10 +2,16 @@
  * Global error handler middleware.
  * Must be registered AFTER all routes.
  */
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (err, _req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message    = err.message    || 'Internal Server Error';
   let errors     = null;
+
+  // Multer upload errors
+  if (err.name === 'MulterError') {
+    statusCode = 400;
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'Uploaded file exceeds the 10MB size limit.' : err.message;
+  }
 
   // Mongoose bad ObjectId
   if (err.name === 'CastError') {

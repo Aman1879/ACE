@@ -16,8 +16,13 @@ const MINI_LEFT = -((NATIVE_W * MINI_SCALE - 340) * 0.56); // -56.42px matching 
  * directly inside the physical laptop screen — including the nested ACE Homepage
  * mapped onto the secondary laptop inside the scene itself.
  */
-export default function LaptopDashboardScreen({ lampOn = false, depth = 0 }) {
+export default function LaptopDashboardScreen({
+  lampOn = false,
+  track = 'college',
+  depth = 0,
+}) {
   const canRecurse = depth < 2;
+  const isSchool = track === 'school';
 
   return (
     <div className="relative w-full h-full bg-[#191410] text-[#F7F4EE] flex flex-col justify-between overflow-hidden select-none font-sans">
@@ -69,7 +74,7 @@ export default function LaptopDashboardScreen({ lampOn = false, depth = 0 }) {
           }}
         >
           {canRecurse ? (
-            <LaptopDashboardScreen lampOn={lampOn} depth={depth + 1} />
+            <LaptopDashboardScreen lampOn={lampOn} track={track} depth={depth + 1} />
           ) : (
             <div className="w-full h-full bg-[#1C1713] p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-[14px] text-[#E5DFD6]">
@@ -78,12 +83,12 @@ export default function LaptopDashboardScreen({ lampOn = false, depth = 0 }) {
               </div>
               <div>
                 <div className="text-[9px] uppercase tracking-widest text-[#D7B58B] mb-1">
-                  ACADEMIC &amp; CAREER ENGINE
+                  {isSchool ? 'SCHOOL LEARNING ENGINE' : 'ACADEMIC & CAREER ENGINE'}
                 </div>
                 <div className="font-serif font-bold text-[28px] leading-tight text-[#F7F4EE]">
-                  Your Journey.
+                  {isSchool ? 'Your Class.' : 'Your Journey.'}
                   <br />
-                  Your Growth.
+                  {isSchool ? 'Your Mastery.' : 'Your Growth.'}
                   <br />
                   Your Future.
                 </div>
@@ -144,18 +149,19 @@ export default function LaptopDashboardScreen({ lampOn = false, depth = 0 }) {
       {/* Left Foreground Editorial Hero Copy (Positioned Cleanly Left of Inner Laptop) */}
       <div className="relative z-10 flex-1 flex flex-col justify-center px-3 pb-4 max-w-[144px]">
         <span className="text-[4.5px] font-bold uppercase tracking-[0.2em] text-[#D7B58B] mb-1 block">
-          ACADEMIC &amp; CAREER ENGINE
+          {isSchool ? 'SCHOOL LEARNING ENGINE' : 'ACADEMIC & CAREER ENGINE'}
         </span>
 
         <h2 className="font-serif font-semibold text-[13.5px] leading-[1.08] text-[#F7F4EE] tracking-tight mb-1.5">
-          <span className="block">Your Journey.</span>
-          <span className="block">Your Growth.</span>
+          <span className="block">{isSchool ? 'Your Class.' : 'Your Journey.'}</span>
+          <span className="block">{isSchool ? 'Your Mastery.' : 'Your Growth.'}</span>
           <span className="block">Your Future.</span>
         </h2>
 
         <p className="text-[4.9px] leading-[1.55] text-[#C8C0B6] mb-2">
-          One unified platform to manage your academic achievements, track coding
-          progress, build your portfolio and take control of your career journey.
+          {isSchool
+            ? 'One calm school studio for Classes 3–10 with 100 problems per class, study plans, assessments and brain games.'
+            : 'One unified platform to manage your academic achievements, track coding progress, build your portfolio and take control of your career journey.'}
         </p>
 
         <div className="flex items-center gap-1.5">

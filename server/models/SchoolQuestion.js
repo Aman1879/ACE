@@ -130,5 +130,7 @@ schoolQuestionSchema.index({
   difficulty: 1,
   status: 1,
 });
+schoolQuestionSchema.index({ classNumber: 1, status: 1, problemNumber: 1 });
+schoolQuestionSchema.index({ classNumber: 1, difficulty: 1 });
 
 module.exports = mongoose.model('SchoolQuestion', schoolQuestionSchema);

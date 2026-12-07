@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { Flame, Star, Trophy, Coins, ShieldCheck } from 'lucide-react';
 import { FadeIn, StaggerGrid, StaggerItem } from '../../components/common/MotionPrimitives';
 
-export default function GamificationSection() {
+export default function GamificationSection({ track = 'college' }) {
+  const isSchool = track === 'school';
   const milestones = [
     { days: '50 Days', badge: 'Bronze Shield', tokens: '+200 ACE Coins', icon: '🔥' },
     { days: '100 Days', badge: 'Silver Blade', tokens: '+500 ACE Coins', icon: '⚡' },
@@ -25,7 +26,9 @@ export default function GamificationSection() {
             Consistency Built Like a Craft.
           </h2>
           <p className="text-sm sm:text-base text-[#B8B0A6] mt-4 leading-relaxed">
-            Every daily coding solve, sprint completion, and published project compounds into XP levels, verifiable badges, and ACE Coins.
+            {isSchool
+              ? 'Every Easy (+1), Medium (+2), and Hard (+3) problem solve, brain game round, and attendance day compounds into XP ranks and ACE Coins.'
+              : 'Every daily coding solve, sprint completion, and published project compounds into XP levels, verifiable badges, and ACE Coins.'}
           </p>
         </FadeIn>
 
@@ -39,9 +42,13 @@ export default function GamificationSection() {
                 <div className="w-11 h-11 rounded-xl bg-[#FF6B00]/15 text-[#FF6B00] flex items-center justify-center mb-4">
                   <Flame className="w-5 h-5 fill-[#FF6B00]" />
                 </div>
-                <h3 className="text-base font-bold text-white mb-2">Dynamic Streak Engine</h3>
+                <h3 className="text-base font-bold text-white mb-2">
+                  {isSchool ? 'Monthly Study Calendar' : 'Dynamic Streak Engine'}
+                </h3>
                 <p className="text-xs text-gray-400 leading-relaxed mb-4">
-                  Day 1 initialization, daily login continuation, and genuine reset logic when days are missed.
+                  {isSchool
+                    ? 'Sticky monthly attendance tracking active problem-solving and daily class consistency.'
+                    : 'Day 1 initialization, daily login continuation, and genuine reset logic when days are missed.'}
                 </p>
               </div>
               <span className="text-xs font-mono font-bold text-[#FFA116]">🔥 Day 1 → Day 400+</span>
@@ -75,12 +82,18 @@ export default function GamificationSection() {
                 <div className="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mb-4">
                   <Trophy className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold text-white mb-2">Verified Honors Badges</h3>
+                <h3 className="text-base font-bold text-white mb-2">
+                  {isSchool ? '3-Scope Leaderboard & Ranks' : 'Verified Honors Badges'}
+                </h3>
                 <p className="text-xs text-gray-400 leading-relaxed mb-4">
-                  Stamped automatically onto your Dashboard, Profile, and Public Portfolio URL.
+                  {isSchool
+                    ? 'Compete fairly inside Same Class, All School Classes, or Platform-Wide ranks.'
+                    : 'Stamped automatically onto your Dashboard, Profile, and Public Portfolio URL.'}
                 </p>
               </div>
-              <span className="text-xs font-mono font-bold text-amber-300">🏆 Coding Pioneer</span>
+              <span className="text-xs font-mono font-bold text-amber-300">
+                {isSchool ? '🏆 Top 3 Class Scholar' : '🏆 Coding Pioneer'}
+              </span>
             </motion.div>
           </StaggerItem>
 
@@ -95,7 +108,9 @@ export default function GamificationSection() {
                 </div>
                 <h3 className="text-base font-bold text-white mb-2">ACE Coin Economy</h3>
                 <p className="text-xs text-gray-400 leading-relaxed mb-4">
-                  Earn +50 Genesis ACE Coins on registration and redeem anytime inside the ACE Store.
+                  {isSchool
+                    ? 'Earn +1/+2/+3 Coins per problem and +1 per Brain Game to redeem Bags, Caps, Stickers & Pro.'
+                    : 'Earn +50 Genesis ACE Coins on registration and redeem anytime inside the ACE Store.'}
                 </p>
               </div>
               <span className="text-xs font-mono font-bold text-[#FFA116]">🪙 Live Coin Balance</span>

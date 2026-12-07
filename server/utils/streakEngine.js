@@ -6,18 +6,22 @@ const { createNotification } = require('./notificationService');
 const STREAK_MILESTONES = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365];
 
 /**
- * Get today's date string in YYYY-MM-DD format (UTC).
+ * Get today's date string in YYYY-MM-DD format (IST Asia/Kolkata so local midnight aligns).
  */
-const getTodayStr = () => new Date().toISOString().split('T')[0];
+const formatDateIST = (date = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+
+const getTodayStr = () => formatDateIST(new Date());
 
 /**
- * Get yesterday's date string in YYYY-MM-DD format (UTC).
+ * Get yesterday's date string in YYYY-MM-DD format (IST).
  */
-const getYesterdayStr = () => {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().split('T')[0];
-};
+const getYesterdayStr = () => formatDateIST(new Date(Date.now() - 24 * 60 * 60 * 1000));
 
 exports.getTodayStr = getTodayStr;
 exports.getYesterdayStr = getYesterdayStr;

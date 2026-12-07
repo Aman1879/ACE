@@ -54,9 +54,20 @@ const buildStorage = (folder) => {
 
   return multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, uploadDir),
-    filename:    (_req, file, cb) => {
+    filename: (_req, file, cb) => {
       const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-      cb(null, `${unique}${path.extname(file.originalname)}`);
+      const mimeToExt = {
+        'image/jpeg': '.jpg',
+        'image/png': '.png',
+        'image/webp': '.webp',
+        'image/gif': '.gif',
+        'application/pdf': '.pdf',
+      };
+      const rawExt = path.extname(String(file.originalname || '')).toLowerCase();
+      const safeExt = Object.values(mimeToExt).includes(rawExt)
+        ? rawExt
+        : mimeToExt[file.mimetype] || '.bin';
+      cb(null, `${unique}${safeExt}`);
     },
   });
 };
@@ -65,7 +76,9 @@ const fileFilter = (allowedTypes) => (_req, file, cb) => {
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error(`File type ${file.mimetype} is not allowed`), false);
+    const err = new Error(`File type ${file.mimetype} is not allowed`);
+    err.statusCode = 400;
+    cb(err, false);
   }
 };
 
