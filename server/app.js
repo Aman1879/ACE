@@ -79,6 +79,15 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // ─── Health Check ───────────────────────────────────────────────────────────
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    service: 'ACE API',
+    health: '/api/health',
+    frontend: 'https://acecarrer.netlify.app',
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   const dbReady = mongoose.connection.readyState === 1;
   return res.status(dbReady ? 200 : 503).json({
