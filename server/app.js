@@ -18,18 +18,31 @@ if (process.env.NODE_ENV === 'production') {
 // ─── Security Middleware ────────────────────────────────────────────────────
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-const allowedOrigins = String(process.env.CLIENT_URL || 'http://localhost:5173')
+const normalizeOrigin = (url) => String(url || '').trim().replace(/\/+$/, '');
+
+const envOrigins = String(process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
-  .map((s) => s.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
 
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-    return cb(null, false);
-  },
+const defaultProdOrigins = ['https://acecarrer.netlify.app'];
+const allowedOrigins = Array.from(new Set([...defaultProdOrigins, ...envOrigins]));
+const netlifyPreviewOriginPattern = /^https:\/\/[a-z0-9-]+--acecarrer\.netlify\.app$/i;
+
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  const normalized = normalizeOrigin(origin);
+  return allowedOrigins.includes(normalized) || netlifyPreviewOriginPattern.test(normalized);
+};
+
+const corsOptions = {
+  origin: (origin, cb) => cb(null, isAllowedOrigin(origin)),
   credentials: true,
-}));
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(mongoSanitize());
