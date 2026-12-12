@@ -3,6 +3,7 @@ const Profile = require('../models/Profile');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { awardXP, awardTokens } = require('../utils/rewardEngine');
 const { ensureUserAceId } = require('../utils/aceIdGenerator');
+const { resolveUploadedFileUrl } = require('../middleware/upload');
 
 // ─── Profile completion fields + weights ─────────────────────────────────────
 const COMPLETION_FIELDS = [
@@ -86,6 +87,7 @@ exports.updateMyProfile = async (req, res, next) => {
     const wasComplete = (await User.findById(req.user.id)).profileCompleted;
 
     await User.findByIdAndUpdate(req.user.id, {
+      ...(updates.avatar !== undefined ? { avatar: updates.avatar } : {}),
       profileCompletionPercent: percent,
       profileCompleted: percent === 100,
     });
@@ -110,10 +112,7 @@ exports.uploadAvatar = async (req, res, next) => {
       return errorResponse(res, 'No file uploaded', 400);
     }
 
-    const rawPath = req.file.location || req.file.path || '';
-    const fileUrl = /^https?:\/\//i.test(rawPath)
-      ? rawPath
-      : `/uploads/avatars/${req.file.filename}`;
+    const fileUrl = resolveUploadedFileUrl(req.file, 'avatars');
 
     const profile = await Profile.findOneAndUpdate(
       { user: req.user.id },
@@ -126,6 +125,7 @@ exports.uploadAvatar = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       {
+        avatar: fileUrl,
         profileCompletionPercent: percent,
         profileCompleted: percent === 100,
       },

@@ -10,30 +10,35 @@ exports.allowedDocTypes   = allowedDocTypes;
 
 // ─── Build storage dynamically ───────────────────────────────────────────────
 
+const getCloudinaryCredentials = () => ({
+  cloudName: String(process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+  apiKey:    String(process.env.CLOUDINARY_API_KEY || '').trim(),
+  apiSecret: String(process.env.CLOUDINARY_API_SECRET || '').trim(),
+});
+
 const hasValidCloudinaryConfig = () => {
-  const name = String(process.env.CLOUDINARY_CLOUD_NAME || '').trim();
-  const key = String(process.env.CLOUDINARY_API_KEY || '').trim();
-  const secret = String(process.env.CLOUDINARY_API_SECRET || '').trim();
-  return (
-    name &&
-    key &&
-    secret &&
-    !name.startsWith('your_') &&
-    !key.startsWith('your_') &&
-    !secret.startsWith('your_')
+  const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
+  return Boolean(
+    cloudName &&
+    apiKey &&
+    apiSecret &&
+    !cloudName.startsWith('your_') &&
+    !apiKey.startsWith('your_') &&
+    !apiSecret.startsWith('your_')
   );
 };
 
 const buildStorage = (folder) => {
   if (hasValidCloudinaryConfig()) {
     // Cloudinary storage
+    const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
     const cloudinary              = require('cloudinary').v2;
     const { CloudinaryStorage }   = require('multer-storage-cloudinary');
 
     cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-      api_key:    process.env.CLOUDINARY_API_KEY,
-      api_secret: process.env.CLOUDINARY_API_SECRET,
+      cloud_name: cloudName,
+      api_key:    apiKey,
+      api_secret: apiSecret,
     });
 
     return new CloudinaryStorage({
@@ -93,6 +98,15 @@ exports.uploadSingle = (fieldName, folder, allowedTypes = allowedImageTypes) => 
     fileFilter: fileFilter(allowedTypes),
     limits:     { fileSize: 10 * 1024 * 1024 }, // 10 MB
   }).single(fieldName);
+};
+
+/**
+ * Resolve public URL from an uploaded Multer/Cloudinary file object.
+ */
+exports.resolveUploadedFileUrl = (file, folder) => {
+  if (!file) return '';
+  const raw = file.location || file.path || '';
+  return /^https?:\/\//i.test(raw) ? raw : `/uploads/${folder}/${file.filename}`;
 };
 
 /**

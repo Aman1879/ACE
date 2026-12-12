@@ -2,6 +2,7 @@ const Certificate = require('../models/Certificate');
 const { awardXP, awardTokens, checkBadgeUnlocks } = require('../utils/rewardEngine');
 const { recordActivity } = require('../utils/streakEngine');
 const { successResponse, errorResponse, paginatedResponse } = require('../utils/apiResponse');
+const { resolveUploadedFileUrl } = require('../middleware/upload');
 
 exports.getCertificates = async (req, res, next) => {
   try {
@@ -32,7 +33,7 @@ exports.createCertificate = async (req, res, next) => {
   try {
     // If file uploaded (e.g. certificate PDF)
     if (req.file) {
-      req.body.fileUrl = req.file.path || req.file.location || req.file.filename;
+      req.body.fileUrl = resolveUploadedFileUrl(req.file, 'certificates');
     }
     const cert = await Certificate.create({ ...req.body, user: req.user.id });
 
@@ -49,7 +50,7 @@ exports.createCertificate = async (req, res, next) => {
 
 exports.updateCertificate = async (req, res, next) => {
   try {
-    if (req.file) req.body.fileUrl = req.file.path || req.file.location || req.file.filename;
+    if (req.file) req.body.fileUrl = resolveUploadedFileUrl(req.file, 'certificates');
     const cert = await Certificate.findOneAndUpdate(
       { _id: req.params.id, user: req.user.id },
       req.body,
