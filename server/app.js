@@ -140,6 +140,7 @@ const notificationRoutes  = require('./routes/notificationRoutes');
 const adminRoutes         = require('./routes/adminRoutes');
 const publicRoutes        = require('./routes/publicRoutes');
 const schoolRoutes        = require('./routes/schoolRoutes');
+const paymentRoutes       = require('./routes/paymentRoutes');
 
 app.use('/api/auth',          authLimiter, authRoutes);
 app.use('/api/profile',       profileRoutes);
@@ -162,6 +163,7 @@ app.use('/api/admin',         adminRoutes);
 app.use('/api/public/users/:username/contact', publicContactLimiter);
 app.use('/api/public',        publicRoutes);
 app.use('/api/school',        schoolRoutes);
+app.use('/api/payments',      paymentRoutes);
 
 // ─── 404 Handler ────────────────────────────────────────────────────────────
 app.use((req, res) => {

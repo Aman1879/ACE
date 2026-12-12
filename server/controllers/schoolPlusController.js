@@ -6,6 +6,12 @@ const Profile = require('../models/Profile');
 const User = require('../models/User');
 const { grantSchoolReward } = require('../utils/schoolRewards');
 const { seedSchoolCurriculum } = require('../utils/seedSchoolCurriculum');
+const {
+  PREMIUM_PLANS,
+  getPlanById,
+  activatePremiumSubscription,
+} = require('../utils/subscriptionPlans');
+const { isRazorpayConfigured } = require('./paymentController');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { _shared } = require('./schoolController');
 
@@ -262,40 +268,6 @@ exports.deleteMyList = async (req, res, next) => {
 };
 
 // ─── ACE PREMIUM SUBSCRIPTION & STUDY CHEATSHEETS ────────────────────────────
-const PREMIUM_PLANS = [
-  {
-    id: 'monthly',
-    name: 'Monthly',
-    priceInr: 199,
-    billingLabel: '₹199 billed monthly',
-    coinCostOption: 200,
-    badge: '',
-    description: 'Essential monthly unlock for exams & class preparation.',
-    benefits: [
-      'Unlock all Class Locked Premium Questions (#65–100)',
-      'Unlock Proctored Premium Scholar & Olympiad Exams',
-      'Access Class Quick-Revision Study Cheatsheets',
-      'Download & copy high-yield NCERT key notes',
-    ],
-  },
-  {
-    id: 'yearly',
-    name: 'Yearly',
-    priceInr: 99,
-    billedTotalInr: 1188,
-    billingLabel: '₹1,188 billed annually · Save 50%',
-    coinCostOption: 1000,
-    badge: 'Best Value',
-    description: 'Complete all-year scholar companion for Classes 3–10.',
-    benefits: [
-      'Everything in Monthly Plan unlocked for 12 months',
-      'Full All-Subject Printable Formula & Grammar Cheatsheet Vault',
-      '+200 Instant Welcome ACE Coins credited to your wallet',
-      '2x Bonus Exam Multiplier + Scholar Badge on Discuss & Profile',
-    ],
-  },
-];
-
 exports.getSubscriptionPlans = async (req, res, next) => {
   try {
     const [premStatus, userDoc, profile] = await Promise.all([
@@ -308,6 +280,7 @@ exports.getSubscriptionPlans = async (req, res, next) => {
       classNumber: parseClassNumber(profile?.grade),
       subscription: premStatus,
       tokenBalance: userDoc?.tokenBalance || 0,
+      razorpayEnabled: isRazorpayConfigured(),
       plans: PREMIUM_PLANS,
     });
   } catch (err) {
@@ -318,53 +291,34 @@ exports.getSubscriptionPlans = async (req, res, next) => {
 exports.subscribePlan = async (req, res, next) => {
   try {
     const plan = String(req.body.plan || '').toLowerCase();
-    const paymentMethod = String(req.body.paymentMethod || 'instant');
-    if (!['monthly', 'yearly'].includes(plan)) {
+    const paymentMethod = String(req.body.paymentMethod || '').toLowerCase();
+    const planDef = getPlanById(plan);
+    if (!planDef) {
       return errorResponse(res, 'Select either monthly or yearly subscription plan.', 400);
+    }
+
+    if (paymentMethod !== 'coins') {
+      return errorResponse(
+        res,
+        'Direct activation without payment is disabled. Complete Razorpay checkout or redeem with ACE Coins.',
+        400
+      );
     }
 
     const userDoc = await User.findById(req.user.id).select('tokenBalance subscription');
     if (!userDoc) return errorResponse(res, 'User not found', 404);
 
-    if (paymentMethod === 'coins') {
-      const cost = plan === 'yearly' ? 1000 : 200;
-      if ((userDoc.tokenBalance || 0) < cost) {
-        return errorResponse(
-          res,
-          `You need ${cost} ACE Coins to activate ${plan} via Coins (current: ${userDoc.tokenBalance || 0}).`,
-          400
-        );
-      }
-      userDoc.tokenBalance -= cost;
+    const cost = planDef.coinCostOption;
+    if ((userDoc.tokenBalance || 0) < cost) {
+      return errorResponse(
+        res,
+        `You need ${cost} ACE Coins to activate ${planDef.id} via Coins (current: ${userDoc.tokenBalance || 0}).`,
+        400
+      );
     }
+    userDoc.tokenBalance -= cost;
 
-    const now = new Date();
-    const days = plan === 'yearly' ? 365 : 30;
-    const expiresAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
-
-    userDoc.subscription = {
-      plan,
-      status: 'active',
-      startedAt: now,
-      expiresAt,
-    };
-    await userDoc.save();
-
-    if (plan === 'yearly') {
-      await grantSchoolReward(req.user.id, {
-        coins: 200,
-        xp: 150,
-        reason: 'ACE Premium Yearly Scholar Activation Bonus',
-        activityType: 'premium_yearly_bonus',
-      });
-    } else {
-      await grantSchoolReward(req.user.id, {
-        coins: 25,
-        xp: 50,
-        reason: 'ACE Premium Monthly Activation Bonus',
-        activityType: 'premium_monthly_bonus',
-      });
-    }
+    await activatePremiumSubscription(userDoc, planDef.id);
 
     const updatedUser = await User.findById(req.user.id).select('tokenBalance subscription').lean();
 
@@ -377,7 +331,7 @@ exports.subscribePlan = async (req, res, next) => {
         },
         tokenBalance: updatedUser.tokenBalance,
       },
-      `ACE ${plan === 'yearly' ? 'Yearly Scholar' : 'Monthly'} Premium activated!`
+      `ACE ${planDef.id === 'yearly' ? 'Yearly Scholar' : 'Monthly'} Premium activated!`
     );
   } catch (err) {
     next(err);

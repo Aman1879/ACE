@@ -5,9 +5,11 @@ import {
   BookOpen,
   CheckCircle2,
   Coins,
+  CreditCard,
   Crown,
   FileText,
   Lock,
+  Receipt,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -17,6 +19,14 @@ import {
   getSchoolSubscription,
   subscribeSchoolPlan,
 } from '../../services/schoolService';
+import {
+  createRazorpayOrder,
+  getPaymentHistory,
+  markRazorpayPaymentFailed,
+  verifyRazorpayPayment,
+} from '../../services/paymentService';
+import { loadRazorpayCheckout } from '../../utils/razorpay';
+import { formatDate } from '../../utils/formatters';
 import { useAuth } from '../../context/AuthContext';
 
 export default function SchoolPremiumPage() {
@@ -25,18 +35,35 @@ export default function SchoolPremiumPage() {
   const [subscription, setSubscription] = useState({ plan: 'free', isPremium: false });
   const [tokenBalance, setTokenBalance] = useState(0);
   const [plans, setPlans] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [razorpayEnabled, setRazorpayEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [actingPlan, setActingPlan] = useState('');
 
   const loadSubscriptionInfo = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await getSchoolSubscription();
-      const d = res?.data?.data || {};
-      if (d.classNumber) setClassNumber(d.classNumber);
-      setSubscription(d.subscription || { plan: 'free', isPremium: false });
-      setTokenBalance(d.tokenBalance || 0);
-      setPlans(d.plans || []);
+      const [subRes, histRes] = await Promise.allSettled([
+        getSchoolSubscription(),
+        getPaymentHistory(),
+      ]);
+
+      if (subRes.status === 'fulfilled') {
+        const d = subRes.value?.data?.data || {};
+        if (d.classNumber) setClassNumber(d.classNumber);
+        setSubscription(d.subscription || { plan: 'free', isPremium: false });
+        setTokenBalance(d.tokenBalance || 0);
+        setPlans(d.plans || []);
+        if (typeof d.razorpayEnabled === 'boolean') {
+          setRazorpayEnabled(d.razorpayEnabled);
+        }
+      } else {
+        toast.error('Could not load Premium subscription details');
+      }
+
+      if (histRes.status === 'fulfilled') {
+        setPayments(histRes.value?.data?.data?.payments || []);
+      }
     } catch {
       toast.error('Could not load Premium subscription details');
     } finally {
@@ -48,15 +75,96 @@ export default function SchoolPremiumPage() {
     loadSubscriptionInfo();
   }, [loadSubscriptionInfo]);
 
-  const handleSubscribe = async (planId, paymentMethod = 'instant') => {
+  const handleCoinSubscribe = async (planId) => {
     try {
-      setActingPlan(`${planId}-${paymentMethod}`);
-      const res = await subscribeSchoolPlan({ plan: planId, paymentMethod });
+      setActingPlan(`${planId}-coins`);
+      const res = await subscribeSchoolPlan({ plan: planId, paymentMethod: 'coins' });
       toast.success(res?.data?.message || 'ACE Premium Activated!');
       await Promise.all([loadSubscriptionInfo(), loadUser()]);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Subscription failed');
     } finally {
+      setActingPlan('');
+    }
+  };
+
+  const handleRazorpaySubscribe = async (planId) => {
+    let createdOrderId = '';
+    try {
+      setActingPlan(`${planId}-razorpay`);
+      const [orderRes, RazorpayConstructor] = await Promise.all([
+        createRazorpayOrder(planId),
+        loadRazorpayCheckout(),
+      ]);
+
+      const orderData = orderRes?.data?.data;
+      if (!orderData?.orderId || !orderData?.keyId) {
+        throw new Error('Could not initialize Razorpay order.');
+      }
+      createdOrderId = orderData.orderId;
+
+      const rzp = new RazorpayConstructor({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || 'INR',
+        name: 'ACE Studio',
+        description: `ACE ${orderData.planName} Premium`,
+        order_id: orderData.orderId,
+        prefill: {
+          name: orderData.prefill?.name || '',
+          email: orderData.prefill?.email || '',
+        },
+        theme: { color: '#FF6B00' },
+        handler: async (response) => {
+          try {
+            const verifyRes = await verifyRazorpayPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            toast.success(verifyRes?.data?.message || 'Payment verified! ACE Premium Activated.');
+            await Promise.all([loadSubscriptionInfo(), loadUser()]);
+          } catch (verifyErr) {
+            toast.error(
+              verifyErr.response?.data?.message || 'Payment verification failed. Contact support.'
+            );
+            await loadSubscriptionInfo();
+          } finally {
+            setActingPlan('');
+          }
+        },
+        modal: {
+          ondismiss: async () => {
+            if (createdOrderId) {
+              await markRazorpayPaymentFailed({
+                razorpay_order_id: createdOrderId,
+                reason: 'Checkout dismissed by user',
+              }).catch(() => {});
+              await loadSubscriptionInfo();
+            }
+            setActingPlan('');
+          },
+        },
+      });
+
+      rzp.on('payment.failed', async (failEvent) => {
+        const desc = failEvent?.error?.description || 'Payment failed';
+        if (createdOrderId) {
+          await markRazorpayPaymentFailed({
+            razorpay_order_id: createdOrderId,
+            reason: desc,
+          }).catch(() => {});
+          await loadSubscriptionInfo();
+        }
+        toast.error(desc);
+        setActingPlan('');
+      });
+
+      rzp.open();
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || err.message || 'Unable to start Razorpay checkout'
+      );
       setActingPlan('');
     }
   };
@@ -90,6 +198,11 @@ export default function SchoolPremiumPage() {
           locked hard problems, proctored mock exams, and study cheatsheets.
         </p>
         <p className="text-xs font-bold text-[#8A6E4E]">🇮🇳 India · Balance: {tokenBalance} ACE Coins</p>
+        {!loading && !razorpayEnabled && (
+          <p className="inline-block text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800">
+            Razorpay keys are not configured on the server yet — ACE Coins unlock remains active.
+          </p>
+        )}
       </div>
 
       {/* Active Subscription Banner + Immediate Access to Cheatsheets */}
@@ -189,30 +302,35 @@ export default function SchoolPremiumPage() {
                   <button
                     type="button"
                     disabled={isCurrent || Boolean(actingPlan)}
-                    onClick={() => handleSubscribe(p.id, 'instant')}
-                    className={`w-full py-3 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                    onClick={() => handleRazorpaySubscribe(p.id)}
+                    className={`w-full py-3 rounded-xl text-xs font-extrabold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 ${
                       isCurrent
                         ? 'bg-[#57C76F] text-[#171310]'
                         : 'bg-[#171310] hover:bg-[#2F271F] text-white shadow'
                     }`}
                   >
-                    {isCurrent
-                      ? `✓ Current Active Plan`
-                      : actingPlan === `${p.id}-instant`
-                      ? 'Activating...'
-                      : 'Subscribe'}
+                    {!isCurrent && <CreditCard className="w-3.5 h-3.5 text-[#FF6B00]" />}
+                    <span>
+                      {isCurrent
+                        ? '✓ Current Active Plan'
+                        : actingPlan === `${p.id}-razorpay`
+                        ? 'Opening Razorpay...'
+                        : `Pay ₹${p.billedTotalInr || p.priceInr} via Razorpay`}
+                    </span>
                   </button>
 
                   {!isCurrent && (
                     <button
                       type="button"
                       disabled={Boolean(actingPlan) || tokenBalance < p.coinCostOption}
-                      onClick={() => handleSubscribe(p.id, 'coins')}
+                      onClick={() => handleCoinSubscribe(p.id)}
                       className="w-full py-2 rounded-xl border border-[#171310]/20 bg-white/60 hover:bg-white text-[11px] font-bold text-[#171310] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Coins className="w-3.5 h-3.5 text-[#FF6B00]" />
                       <span>
-                        Or Unlock with {p.coinCostOption} ACE Coins (You have {tokenBalance})
+                        {actingPlan === `${p.id}-coins`
+                          ? 'Activating...'
+                          : `Or Unlock with ${p.coinCostOption} ACE Coins (You have ${tokenBalance})`}
                       </span>
                     </button>
                   )}
@@ -264,6 +382,65 @@ export default function SchoolPremiumPage() {
           </p>
         </Link>
       </div>
+
+      {/* Razorpay Payment History */}
+      {payments.length > 0 && (
+        <div className="bg-white rounded-2xl border border-[#E6DFD3] p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Receipt className="w-4 h-4 text-[#FF6B00]" />
+            <h3 className="text-sm font-bold text-[#171310]">Payment History</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#EFE9DF] text-[#8E857B] uppercase tracking-wider text-[10px]">
+                  <th className="py-2 pr-4 font-bold">Plan</th>
+                  <th className="py-2 pr-4 font-bold">Amount</th>
+                  <th className="py-2 pr-4 font-bold">Status</th>
+                  <th className="py-2 pr-4 font-bold">Payment / Order Ref</th>
+                  <th className="py-2 font-bold">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F5F1EA]">
+                {payments.map((tx) => {
+                  const statusColor =
+                    tx.status === 'paid'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : tx.status === 'failed'
+                      ? 'bg-red-50 text-red-700 border-red-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200';
+                  return (
+                    <tr key={tx._id}>
+                      <td className="py-2.5 pr-4 font-semibold text-[#171310] capitalize">
+                        {tx.plan} Premium
+                      </td>
+                      <td className="py-2.5 pr-4 font-mono font-bold text-[#171310]">
+                        ₹{tx.amountInr}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold capitalize ${statusColor}`}
+                        >
+                          {tx.status}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-4 font-mono text-[11px] text-[#6E655B]">
+                        {tx.razorpayPaymentId || tx.razorpayOrderId}
+                        {tx.status === 'failed' && tx.failureReason
+                          ? ` (${tx.failureReason})`
+                          : ''}
+                      </td>
+                      <td className="py-2.5 text-[#6E655B]">
+                        {formatDate(tx.paidAt || tx.createdAt)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
