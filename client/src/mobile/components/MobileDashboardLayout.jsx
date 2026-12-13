@@ -120,17 +120,23 @@ export default function MobileDashboardLayout({
 
   useEffect(() => {
     let active = true;
-    getUnreadCount()
-      .then((res) => {
-        const c = res?.data?.count || 0;
-        if (active) {
-          setInternalUnreadCount(c);
-          onUnreadChange?.(c);
-        }
-      })
-      .catch(() => {});
+    const syncUnread = () => {
+      getUnreadCount()
+        .then((res) => {
+          const c = res?.data?.count || 0;
+          if (active) {
+            setInternalUnreadCount(c);
+            onUnreadChange?.(c);
+          }
+        })
+        .catch(() => {});
+    };
+
+    syncUnread();
+    window.addEventListener('ace-notifications-updated', syncUnread);
     return () => {
       active = false;
+      window.removeEventListener('ace-notifications-updated', syncUnread);
     };
   }, [location.pathname, onUnreadChange]);
 

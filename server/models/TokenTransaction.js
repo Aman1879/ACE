@@ -9,7 +9,7 @@ const tokenTransactionSchema = new mongoose.Schema(
     },
     type: {
       type:     String,
-      enum:     ['earned', 'spent', 'refunded'],
+      enum:     ['earned', 'spent', 'refunded', 'admin_credit', 'admin_debit'],
       required: true,
     },
     amount: {
@@ -27,6 +27,12 @@ const tokenTransactionSchema = new mongoose.Schema(
     },
     balanceBefore: { type: Number },
     balanceAfter:  { type: Number },
+    adminId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref:  'User',
+      default: null,
+    },
+    auditNote:     { type: String, trim: true, default: '' },
     idempotencyKey:{ type: String, sparse: true, unique: true },
   },
   { timestamps: true }

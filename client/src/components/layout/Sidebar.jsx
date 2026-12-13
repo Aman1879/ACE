@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
+  Bell,
   User,
   FolderOpen,
   Award,
@@ -39,6 +40,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
+import { isAdminRole } from '../../utils/adminAuth';
 import { createMySchoolList, getMySchoolLists } from '../../services/schoolService';
 import BrandLogo from '../common/BrandLogo';
 
@@ -678,6 +680,14 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
               )}
               <div className="space-y-0.5">
                 <NavLink
+                  to="/dashboard/notifications"
+                  onClick={onMobileClose}
+                  className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+                >
+                  <Bell className="w-4 h-4 flex-shrink-0" />
+                  {!collapsed && <span>Notifications</span>}
+                </NavLink>
+                <NavLink
                   to="/dashboard/settings"
                   onClick={onMobileClose}
                   className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
@@ -685,7 +695,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
                   <Settings className="w-4 h-4 flex-shrink-0" />
                   {!collapsed && <span>Settings</span>}
                 </NavLink>
-                {user?.role === 'admin' && (
+                {isAdminRole(user?.role) && (
                   <NavLink
                     to="/admin"
                     onClick={onMobileClose}

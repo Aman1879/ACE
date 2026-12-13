@@ -11,6 +11,7 @@ const {
   checkQuestionAnswer,
   saveGameSession,
   getSchoolAnalytics,
+  getSchoolActivities,
   adminGetQuestions,
   adminCreateQuestion,
   adminUpdateQuestionStatus,
@@ -51,6 +52,7 @@ router.get('/questions', getClassQuestions);
 router.post('/questions/check', checkQuestionAnswer);
 router.post('/games/session', saveGameSession);
 router.get('/analytics', getSchoolAnalytics);
+router.get('/activities', getSchoolActivities);
 
 // Discuss Board (Class-scoped forum & problem thoughts)
 router.get('/discuss', getDiscussions);

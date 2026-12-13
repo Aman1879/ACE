@@ -1,5 +1,22 @@
 const mongoose = require('mongoose');
 
+const materialSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    kind: {
+      type: String,
+      enum: ['note', 'cheatsheet', 'pdf', 'video_link'],
+      default: 'note',
+    },
+    url: { type: String, trim: true, default: '' },
+    summary: { type: String, trim: true, default: '' },
+    body: { type: String, trim: true, default: '' },
+    isPublished: { type: Boolean, default: true },
+    order: { type: Number, default: 0 },
+  },
+  { _id: true }
+);
+
 const chapterSchema = new mongoose.Schema(
   {
     chapterNo: { type: Number, required: true },
@@ -11,7 +28,9 @@ const chapterSchema = new mongoose.Schema(
       type: String,
       default: 'easy-hard',
     },
+    materials: [materialSchema],
     isActive: { type: Boolean, default: true },
+    isArchived: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -60,7 +79,7 @@ const curriculumCatalogSchema = new mongoose.Schema(
     chapters: [chapterSchema],
     status: {
       type: String,
-      enum: ['draft', 'reviewed', 'published'],
+      enum: ['draft', 'reviewed', 'published', 'archived'],
       default: 'published',
     },
   },

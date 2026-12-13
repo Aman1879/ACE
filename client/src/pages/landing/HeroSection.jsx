@@ -9,8 +9,11 @@ import heroWorkspace8k from '../../assets/hero-workspace-8k.webp';
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
+import { isSuperAdmin } from '../../utils/adminAuth';
+
 export default function HeroSection({ track = 'college', onSelectTrack = null }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const superAdmin = isSuperAdmin(user);
   const { openRegister } = useAuthModal();
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [lampOn, setLampOn] = useState(false);
@@ -167,10 +170,10 @@ export default function HeroSection({ track = 'college', onSelectTrack = null })
             </a>
             {isAuthenticated ? (
               <Link
-                to="/dashboard"
+                to={superAdmin ? '/admin' : '/dashboard'}
                 className="inline-flex items-center justify-center min-w-[108px] min-[375px]:min-w-[128px] sm:min-w-[154px] px-3.5 min-[375px]:px-5 sm:px-7 py-3 rounded-[6px] border border-[#D5CEC4]/75 hover:border-white bg-transparent hover:bg-white/[0.08] text-[#F7F4EE] text-xs sm:text-[13px] font-semibold tracking-wide hover:-translate-y-0.5 transition-all duration-300"
               >
-                Get Started
+                {superAdmin ? 'Admin Centre' : 'Get Started'}
               </Link>
             ) : (
               <button

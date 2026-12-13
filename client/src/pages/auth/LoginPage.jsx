@@ -13,11 +13,11 @@ import {
   Terminal,
   Flame,
   ShieldCheck,
-  Sparkles,
   Code2,
   Cpu,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { getAuthenticatedHomePath, isSuperAdmin } from '../../utils/adminAuth';
 import { EASE_PREMIUM, LeetCodeRing } from '../../components/common/MotionPrimitives';
 import BrandLogo from '../../components/common/BrandLogo';
 import ForgotPasswordModal from '../../components/auth/ForgotPasswordModal';
@@ -58,18 +58,14 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const loggedUser = await login(formData.email, formData.password);
-      const isSchoolUser = String(
-        loggedUser?.studentType || loggedUser?.profile?.studentType || ''
-      )
-        .toLowerCase()
-        .includes('school');
+      if (isSuperAdmin(loggedUser)) {
+        toast.success('Welcome to ACE Super Admin Control Centre!');
+        navigate('/admin', { replace: true });
+        return;
+      }
       const landingTarget = location.state?.from?.pathname
         ? location.state.from.pathname
-        : isSchoolUser
-        ? '/dashboard/school-practice?mode=problems'
-        : isJustRegistered
-        ? '/onboarding'
-        : '/dashboard';
+        : getAuthenticatedHomePath(loggedUser, { justRegistered: isJustRegistered });
       toast.success('Welcome back to ACE!');
       navigate(landingTarget, { replace: true });
     } catch (err) {
@@ -79,15 +75,6 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemoStudent = () => {
-    setError('');
-    setFormData({
-      email: 'aman.kumar@iitd.ac.in',
-      password: 'Password123!',
-    });
-    toast.success('Demo student credentials filled! Click Sign In.');
   };
 
   return (
@@ -494,20 +481,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Fill */}
-          <div className="pt-4 border-t border-[#E6DFD3] space-y-3">
-            <div className="flex items-center justify-between text-[11px] text-[#645D54]">
-              <span className="font-semibold">Instant Preview Account</span>
-              <button
-                type="button"
-                onClick={fillDemoStudent}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-[#E6DFD3] hover:bg-[#FAF3E8] hover:border-[#9F8566] hover:text-[#785F42] font-bold text-[#1C1814] transition-colors"
-              >
-                <Sparkles className="w-3 h-3 text-[#9F8566]" />
-                <span>Fill Demo Student</span>
-              </button>
-            </div>
-
+          <div className="pt-4 border-t border-[#E6DFD3]">
             <p className="text-center text-xs text-[#645D54]">
               Don't have an account yet?{' '}
               <Link to="/register" className="font-bold text-[#9F8566] hover:text-[#785F42] hover:underline">

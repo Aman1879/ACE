@@ -8,12 +8,12 @@ import BrandLogo from '../common/BrandLogo';
 
 const NAV_EASE = [0.22, 1, 0.36, 1];
 
+import { getAuthenticatedHomePath, isSuperAdmin } from '../../utils/adminAuth';
+
 export default function Navbar() {
   const { isAuthenticated, user } = useAuth();
-  const isSchoolUser = String(user?.studentType || user?.profile?.studentType || '')
-    .toLowerCase()
-    .includes('school');
-  const dashboardHome = isSchoolUser ? '/dashboard/school-practice?mode=problems' : '/dashboard';
+  const superAdmin = isSuperAdmin(user);
+  const dashboardHome = getAuthenticatedHomePath(user);
   const { openLogin, openRegister } = useAuthModal();
   const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -106,7 +106,7 @@ export default function Navbar() {
                 onClick={() => navigate(dashboardHome)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-[6px] bg-[#9F8566] hover:bg-[#B19676] text-[#FBF9F5] text-xs font-semibold tracking-wide transition-all duration-300"
               >
-                <span>Go to Dashboard</span>
+                <span>{superAdmin ? 'Admin Centre' : 'Go to Dashboard'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
@@ -169,7 +169,7 @@ export default function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full py-3 rounded-[6px] bg-[#9F8566] text-[#FBF9F5] text-center text-xs font-semibold"
                 >
-                  Go to Dashboard
+                  {superAdmin ? 'Admin Centre' : 'Go to Dashboard'}
                 </Link>
               ) : (
                 <>

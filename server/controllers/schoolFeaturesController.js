@@ -9,6 +9,7 @@ const User = require('../models/User');
 const { grantSchoolReward } = require('../utils/schoolRewards');
 const { recordActivity } = require('../utils/streakEngine');
 const { seedSchoolCurriculum } = require('../utils/seedSchoolCurriculum');
+const { isAdminRole } = require('../middleware/admin');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { _shared } = require('./schoolController');
 
@@ -217,7 +218,7 @@ exports.createDiscussion = async (req, res, next) => {
     if (req.body.problemId) {
       linkedProblem = await SchoolQuestion.findById(req.body.problemId).lean();
       if (!linkedProblem) return errorResponse(res, 'Linked problem not found', 404);
-      if (userDoc?.role !== 'admin' && linkedProblem.classNumber !== classNumber) {
+      if (!isAdminRole(userDoc?.role) && linkedProblem.classNumber !== classNumber) {
         return errorResponse(res, 'You can only link problems from your own class.', 403);
       }
     }
@@ -258,7 +259,7 @@ exports.toggleDiscussionUpvote = async (req, res, next) => {
     const studentClass = parseClassNumber(profile?.grade);
     const post = await SchoolDiscussion.findById(req.params.id);
     if (!post) return errorResponse(res, 'Discussion not found', 404);
-    if (req.user.role !== 'admin' && post.classNumber !== studentClass) {
+    if (!isAdminRole(req.user.role) && post.classNumber !== studentClass) {
       return errorResponse(res, 'Restricted to your class discussions.', 403);
     }
 
@@ -287,7 +288,7 @@ exports.addDiscussionComment = async (req, res, next) => {
     const studentClass = parseClassNumber(profile?.grade);
     const post = await SchoolDiscussion.findById(req.params.id);
     if (!post) return errorResponse(res, 'Discussion not found', 404);
-    if (req.user.role !== 'admin' && post.classNumber !== studentClass) {
+    if (!isAdminRole(req.user.role) && post.classNumber !== studentClass) {
       return errorResponse(res, 'Restricted to your class discussions.', 403);
     }
 
@@ -710,7 +711,7 @@ exports.submitAssessment = async (req, res, next) => {
     const authClass = resolveAuthorizedClass(req, profile, req.body.classNumber);
     if (!authClass.ok) return errorResponse(res, authClass.error, authClass.status);
     const classNumber = authClass.classNumber;
-    const isAdmin = req.user.role === 'admin';
+    const isAdmin = isAdminRole(req.user.role);
 
     const {
       assessmentId = `c${classNumber}-exam`,

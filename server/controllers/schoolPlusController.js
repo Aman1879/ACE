@@ -12,6 +12,7 @@ const {
   activatePremiumSubscription,
 } = require('../utils/subscriptionPlans');
 const { isRazorpayConfigured } = require('./paymentController');
+const { isAdminRole } = require('../middleware/admin');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { _shared } = require('./schoolController');
 
@@ -210,7 +211,7 @@ exports.toggleQuestionInList = async (req, res, next) => {
 
     const qDoc = await SchoolQuestion.findById(questionId).select('classNumber').lean();
     if (!qDoc) return errorResponse(res, 'Question not found', 404);
-    if (req.user.role !== 'admin' && qDoc.classNumber !== studentClass) {
+    if (!isAdminRole(req.user.role) && qDoc.classNumber !== studentClass) {
       return errorResponse(res, 'Cannot save questions outside your enrolled class.', 403);
     }
 

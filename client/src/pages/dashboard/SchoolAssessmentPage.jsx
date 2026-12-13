@@ -25,6 +25,7 @@ import {
 } from '../../services/schoolService';
 import { useAuth } from '../../context/AuthContext';
 import { normalizeClassNumber } from '../../data/schoolQuestionBank';
+import { trackQuizCompleted, trackQuizStarted } from '../../utils/analytics';
 
 export default function SchoolAssessmentPage() {
   const { user, loadUser } = useAuth();
@@ -149,6 +150,18 @@ export default function SchoolAssessmentPage() {
         const resultData = res?.data?.data || {};
         setExamResult(resultData);
         setExamPhase('result');
+        trackQuizCompleted({
+          quizId: meta?.assessmentId,
+          quizName: meta?.title,
+          subject: meta?.subjectKey || 'all',
+          score: resultData?.score ?? 0,
+          maxScore: resultData?.totalQuestions ?? questions.length,
+          accuracyPercent: resultData?.percentage,
+          durationSec: elapsedSec,
+          exitReason,
+          classNumber,
+          mode: 'assessment',
+        });
         loadAssessments();
         loadUser();
 
@@ -295,6 +308,14 @@ export default function SchoolAssessmentPage() {
       setPendingTest(null);
       setExamResult(null);
       setExamPhase('active');
+      trackQuizStarted({
+        quizId: pendingTest.assessmentId,
+        quizName: pendingTest.title,
+        subject: pendingTest.subjectKey || 'all',
+        questionCount: qList.length,
+        classNumber,
+        mode: 'assessment',
+      });
 
       setTimeout(() => {
         examReadyGuardRef.current = true;

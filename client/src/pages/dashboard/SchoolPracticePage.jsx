@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -66,9 +66,24 @@ import {
   getSubjectVisual,
 } from '../../components/school/SchoolWorkspaceWidgets';
 import ProgressBar from '../../components/common/ProgressBar';
+import {
+  trackGameCompleted,
+  trackGameStarted,
+  trackQuizCompleted,
+  trackQuizStarted,
+} from '../../utils/analytics';
 
 const CLASSES_3_TO_10 = [3, 4, 5, 6, 7, 8, 9, 10];
 const DIFFICULTY_OPTIONS = ['all', 'easy', 'medium', 'hard'];
+
+const GAME_META = {
+  bubble_rush: { gameId: 'bubble_rush', gameName: 'Bubble Number Rush', subject: 'maths' },
+  rocket: { gameId: 'multiplication_rocket', gameName: 'Multiplication Rocket', subject: 'maths' },
+  pair_match: { gameId: 'subject_pair_match', gameName: 'Subject Match-Up Arena', subject: 'multi' },
+  english_arena: { gameId: 'english_arena', gameName: 'English Sentence & Tense Arena', subject: 'english' },
+  hindi_words: { gameId: 'hindi_shabd', gameName: 'Hindi Word Builder', subject: 'hindi' },
+  computer_code: { gameId: 'code_detective', gameName: 'Computer Code Detective', subject: 'computer' },
+};
 
 const BUBBLE_STYLES = [
   'from-[#FF8A00] to-[#FF6B00] shadow-[#FF6B00]/25',
@@ -92,6 +107,8 @@ export default function SchoolPracticePage() {
     () => searchParams.get('subject') || 'all'
   );
   const [selectedDifficulty, setSelectedDifficulty] = useState('all');
+  const practiceQuizRef = useRef(null);
+  const activeGameTrackedRef = useRef('');
 
   useEffect(() => {
     const modeParam = searchParams.get('mode');
@@ -461,6 +478,28 @@ export default function SchoolPracticePage() {
       }
 
       setPracticeQuestions(qList);
+      if (qList.length > 0) {
+        const quizName = chapterTitle || activeSubjectObj?.subjectName || 'Practice Quiz';
+        const quizId = `chapter_${effSubjectKey}`;
+        practiceQuizRef.current = {
+          quizId,
+          quizName,
+          subject: effSubjectKey,
+          totalQuestions: qList.length,
+          correctCount: 0,
+          startedAt: Date.now(),
+        };
+        trackQuizStarted({
+          quizId,
+          quizName,
+          subject: effSubjectKey,
+          questionCount: qList.length,
+          classNumber,
+          mode: 'chapter_practice',
+        });
+      } else {
+        practiceQuizRef.current = null;
+      }
     } catch {
       toast.error('Could not load chapter questions');
     }
@@ -501,6 +540,9 @@ export default function SchoolPracticePage() {
       const res = await checkSchoolQuestionAnswer(payload);
       const data = res?.data?.data || {};
       setCheckResult(data);
+      if (data.isCorrect && practiceQuizRef.current) {
+        practiceQuizRef.current.correctCount += 1;
+      }
       if (data.isCorrect && currentQuestion?._id) {
         setClassProblems((prev) =>
           prev.map((item) =>
@@ -548,6 +590,23 @@ export default function SchoolPracticePage() {
       setSubmittedAnswer('');
       setTypedInput('');
     } else {
+      if (practiceQuizRef.current) {
+        const qMeta = practiceQuizRef.current;
+        practiceQuizRef.current = null;
+        trackQuizCompleted({
+          quizId: qMeta.quizId,
+          quizName: qMeta.quizName,
+          subject: qMeta.subject,
+          score: qMeta.correctCount,
+          maxScore: qMeta.totalQuestions,
+          accuracyPercent: qMeta.totalQuestions
+            ? Math.round((qMeta.correctCount / qMeta.totalQuestions) * 100)
+            : 0,
+          durationSec: Math.max(1, Math.round((Date.now() - qMeta.startedAt) / 1000)),
+          classNumber,
+          mode: 'chapter_practice',
+        });
+      }
       toast.success('Chapter set completed! Returning to chapters.');
       setActiveChapter(null);
       loadCurriculumAndAnalytics();
@@ -618,6 +677,15 @@ export default function SchoolPracticePage() {
         totalQuestions,
         durationSec: 12,
       });
+      trackGameCompleted({
+        gameId,
+        gameName: gameTitle,
+        subject: subjectKey,
+        score,
+        totalQuestions,
+        classNumber,
+        outcome: 'won',
+      });
       const data = res?.data?.data || {};
       if (data.balances) {
         setWorkspaceStats((prev) => ({
@@ -643,6 +711,20 @@ export default function SchoolPracticePage() {
     }
   };
 
+  // Track game_started cleanly for immediate-play interactive game tabs
+  useEffect(() => {
+    if (viewMode !== 'games') {
+      activeGameTrackedRef.current = '';
+      return;
+    }
+    if (activeGame === 'bubble_rush') return;
+    const key = `${activeGame}:${classNumber}`;
+    if (activeGameTrackedRef.current === key) return;
+    activeGameTrackedRef.current = key;
+    const meta = GAME_META[activeGame] || { gameId: activeGame, gameName: activeGame, subject: 'multi' };
+    trackGameStarted({ ...meta, classNumber });
+  }, [viewMode, activeGame, classNumber]);
+
   // ─── Bubble Rush 12s Timer ─────────────────────────────────────────────────
   useEffect(() => {
     if (viewMode !== 'games' || activeGame !== 'bubble_rush' || bubbleStatus !== 'playing') {
@@ -651,17 +733,25 @@ export default function SchoolPracticePage() {
     if (bubbleTimeLeft <= 0) {
       setBubbleStatus('timeout');
       setBubbleStreak(0);
+      trackGameCompleted({
+        ...GAME_META.bubble_rush,
+        score: bubblePickedIds.length,
+        totalQuestions: 3,
+        classNumber,
+        outcome: 'timeout',
+      });
       return undefined;
     }
     const timer = setTimeout(() => setBubbleTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(timer);
-  }, [viewMode, activeGame, bubbleStatus, bubbleTimeLeft]);
+  }, [viewMode, activeGame, bubbleStatus, bubbleTimeLeft, bubblePickedIds.length, classNumber]);
 
   const startBubbleRound = () => {
     setBubbleRound(generateBubbleRound(classBand));
     setBubblePickedIds([]);
     setBubbleTimeLeft(12);
     setBubbleStatus('playing');
+    trackGameStarted({ ...GAME_META.bubble_rush, classNumber });
   };
 
   const targetBubbleSequence = useMemo(() => {
@@ -691,6 +781,13 @@ export default function SchoolPracticePage() {
     } else {
       setBubbleStatus('lost');
       setBubbleStreak(0);
+      trackGameCompleted({
+        ...GAME_META.bubble_rush,
+        score: bubblePickedIds.length,
+        totalQuestions: 3,
+        classNumber,
+        outcome: 'lost',
+      });
     }
   };
 
@@ -2084,6 +2181,7 @@ export default function SchoolPracticePage() {
                       setMatchedIds([]);
                       setSelectedLeftId(null);
                       setMatchMode((prev) => (prev === 'fraction' ? 'science' : 'fraction'));
+                      trackGameStarted({ ...GAME_META.pair_match, classNumber });
                     }}
                     className="btn-primary !px-6 !py-2.5 text-xs"
                   >

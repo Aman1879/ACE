@@ -15,7 +15,6 @@ import {
   Mail,
   RotateCcw,
   School,
-  Sparkles,
   User,
   X,
 } from 'lucide-react';
@@ -23,6 +22,7 @@ import toast from 'react-hot-toast';
 import BrandLogo from '../common/BrandLogo';
 import SearchableSelect from '../common/SearchableSelect';
 import { useAuth } from '../../context/AuthContext';
+import { getAuthenticatedHomePath, isSuperAdmin } from '../../utils/adminAuth';
 import { useAuthModal } from '../../context/AuthModalContext';
 import {
   forgotPassword,
@@ -168,19 +168,16 @@ export default function AuthOverlayModal() {
     try {
       setLoading(true);
       const loggedUser = await login(loginEmail.trim(), loginPassword);
-      const isSchoolUser = String(
-        loggedUser?.studentType || loggedUser?.profile?.studentType || ''
-      )
-        .toLowerCase()
-        .includes('school');
+      if (isSuperAdmin(loggedUser)) {
+        toast.success('Welcome to ACE Super Admin Control Centre!');
+        closeAuthModal();
+        navigate('/admin', { replace: true });
+        return;
+      }
       toast.success('Welcome back to ACE!');
       closeAuthModal();
-      const defaultPath = isSchoolUser
-        ? '/dashboard/school-practice?mode=problems'
-        : registeredBanner
-        ? '/onboarding'
-        : '/dashboard';
-      const target = redirectTo || defaultPath;
+      const target =
+        redirectTo || getAuthenticatedHomePath(loggedUser, { justRegistered: registeredBanner });
       navigate(target, { replace: true });
     } catch (err) {
       const msg = err.response?.data?.message || 'Invalid email or password.';
@@ -189,13 +186,6 @@ export default function AuthOverlayModal() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemoStudent = () => {
-    setError('');
-    setLoginEmail('aman.kumar@iitd.ac.in');
-    setLoginPassword('Password123!');
-    toast.success('Demo credentials filled! Click Sign In.');
   };
 
   // ─── FORGOT PASSWORD HANDLERS ────────────────────────────────────────────────
@@ -535,18 +525,6 @@ export default function AuthOverlayModal() {
                       className="text-[#5C544B] hover:text-[#FF6B00] font-semibold transition-colors cursor-pointer"
                     >
                       Sign Up
-                    </button>
-                  </div>
-
-                  {/* Subtle Demo Preview Fill */}
-                  <div className="mt-5 pt-4 border-t border-[#EFECE6] text-center">
-                    <button
-                      type="button"
-                      onClick={fillDemoStudent}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8A6E4E] hover:text-[#171310] transition-colors cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-[#9F8566]" />
-                      <span>Use Demo Student Account</span>
                     </button>
                   </div>
                 </div>

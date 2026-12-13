@@ -5,6 +5,7 @@ require('dotenv').config();
 const app = require('./app');
 const connectDB = require('./config/db');
 const { closeDB } = require('./config/db');
+const { startAnnouncementScheduler, stopAnnouncementScheduler } = require('./utils/announcementScheduler');
 
 const PORT = process.env.PORT || 5000;
 let server = null;
@@ -23,6 +24,7 @@ const validateProdEnv = () => {
 const startServer = async () => {
   validateProdEnv();
   await connectDB();
+  startAnnouncementScheduler();
 
   server = app.listen(PORT, () => {
     console.log(`🚀 ACE Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
@@ -32,6 +34,7 @@ const startServer = async () => {
 
 const shutdown = async (signal) => {
   console.log(`\n🛑 Received ${signal}, shutting down cleanly...`);
+  stopAnnouncementScheduler();
   if (server) {
     server.close(async () => {
       await closeDB();

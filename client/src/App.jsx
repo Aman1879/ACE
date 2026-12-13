@@ -7,6 +7,7 @@ import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import GuestRoute from './routes/GuestRoute.jsx';
 import AdminRoute from './routes/AdminRoute.jsx';
 import { isNativeMobile } from './mobile/utils/platform.js';
+import { initAnalytics, trackPageView } from './utils/analytics.js';
 
 const NativeAppRoutes = lazy(() => import('./mobile/NativeAppRoutes.jsx'));
 
@@ -54,6 +55,7 @@ const StreakPage = lazy(() => import('./pages/dashboard/StreakPage.jsx'));
 const StorePage = lazy(() => import('./pages/dashboard/StorePage.jsx'));
 const LeaderboardPage = lazy(() => import('./pages/dashboard/LeaderboardPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage.jsx'));
+const NotificationsPage = lazy(() => import('./pages/dashboard/NotificationsPage.jsx'));
 const SchoolPracticePage = lazy(() => import('./pages/dashboard/SchoolPracticePage.jsx'));
 const SchoolDiscussPage = lazy(() => import('./pages/dashboard/SchoolDiscussPage.jsx'));
 const SchoolStudyPlanPage = lazy(() => import('./pages/dashboard/SchoolStudyPlanPage.jsx'));
@@ -63,12 +65,35 @@ const SchoolPremiumPage = lazy(() => import('./pages/dashboard/SchoolPremiumPage
 const SchoolCheatsheetsPage = lazy(() => import('./pages/dashboard/SchoolCheatsheetsPage.jsx'));
 
 // Admin pages
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage.jsx'));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'));
 const AdminOverview = lazy(() => import('./pages/admin/AdminOverview.jsx'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers.jsx'));
+const AdminContent = lazy(() => import('./pages/admin/AdminContent.jsx'));
 const AdminStore = lazy(() => import('./pages/admin/AdminStore.jsx'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'));
 const AdminRewardRules = lazy(() => import('./pages/admin/AdminRewardRules.jsx'));
+const AdminAnnouncements = lazy(() => import('./pages/admin/AdminAnnouncements.jsx'));
+const AdminAuditLogs = lazy(() => import('./pages/admin/AdminAuditLogs.jsx'));
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage.jsx'));
+
+function RouteAnalyticsTracker() {
+  const location = useLocation();
+
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
+    trackPageView({
+      pathname: location.pathname,
+      search: location.search,
+      title: document.title,
+    });
+  }, [location.pathname, location.search]);
+
+  return null;
+}
 
 export default function App() {
   const nativeMobile = isNativeMobile();
@@ -76,6 +101,7 @@ export default function App() {
   return (
     <AuthProvider>
       <AuthModalProvider>
+        <RouteAnalyticsTracker />
         <Suspense fallback={<LoadingScreen />}>
           {nativeMobile ? (
             <NativeAppRoutes />
@@ -117,6 +143,7 @@ export default function App() {
               <Route path="streak" element={<StreakPage />} />
               <Route path="store" element={<StorePage />} />
               <Route path="leaderboard" element={<LeaderboardPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="school-practice" element={<SchoolPracticePage />} />
               <Route path="discuss" element={<SchoolDiscussPage />} />
@@ -144,6 +171,7 @@ export default function App() {
             <Route path="/streak" element={<Navigate to="/dashboard/streak" replace />} />
             <Route path="/store" element={<Navigate to="/dashboard/store" replace />} />
             <Route path="/leaderboard" element={<Navigate to="/dashboard/leaderboard" replace />} />
+            <Route path="/notifications" element={<Navigate to="/dashboard/notifications" replace />} />
             <Route path="/settings" element={<Navigate to="/dashboard/settings" replace />} />
             <Route path="/school-practice" element={<Navigate to="/dashboard/school-practice" replace />} />
             <Route path="/discuss" element={<Navigate to="/dashboard/discuss" replace />} />
@@ -153,14 +181,23 @@ export default function App() {
             <Route path="/cheatsheets" element={<Navigate to="/dashboard/cheatsheets" replace />} />
           </Route>
 
-          {/* Admin */}
+          {/* Dedicated Admin Login */}
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+
+          {/* Admin Control Centre */}
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminOverview />} />
               <Route path="users" element={<AdminUsers />} />
+              <Route path="content" element={<AdminContent />} />
+              <Route path="rewards" element={<AdminRewardRules />} />
               <Route path="store" element={<AdminStore />} />
               <Route path="orders" element={<AdminOrders />} />
-              <Route path="rewards" element={<AdminRewardRules />} />
+              <Route path="settings" element={<AdminSettingsPage />} />
+              <Route element={<AdminRoute requireSuperAdmin />}>
+                <Route path="announcements" element={<AdminAnnouncements />} />
+                <Route path="audit-logs" element={<AdminAuditLogs />} />
+              </Route>
             </Route>
           </Route>
 

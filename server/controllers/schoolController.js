@@ -3,12 +3,14 @@ const CurriculumCatalog = require('../models/CurriculumCatalog');
 const SchoolQuestion = require('../models/SchoolQuestion');
 const SchoolAttempt = require('../models/SchoolAttempt');
 const SchoolGameSession = require('../models/SchoolGameSession');
+const SchoolActivityConfig = require('../models/SchoolActivityConfig');
 const Profile = require('../models/Profile');
 const User = require('../models/User');
 const { recordActivity, getTodayStr } = require('../utils/streakEngine');
 const { grantSchoolReward } = require('../utils/schoolRewards');
 const { seedSchoolCurriculum } = require('../utils/seedSchoolCurriculum');
 const { parseClassNumber } = require('../utils/schoolClass');
+const { isAdminRole } = require('../middleware/admin');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 
 const DAILY_TASK_DEFINITIONS = [
@@ -72,7 +74,7 @@ function resolveAuthorizedClass(req, profile, explicitClassParam) {
   const studentClass = parseClassNumber(profile?.grade);
   const hasExplicit = explicitClassParam !== undefined && explicitClassParam !== null && String(explicitClassParam).trim() !== '';
 
-  if (req.user?.role === 'admin') {
+  if (isAdminRole(req.user?.role)) {
     return {
       ok: true,
       classNumber: hasExplicit ? parseClassNumber(explicitClassParam) : studentClass,
@@ -104,9 +106,51 @@ function normalizeAnswerText(val) {
     .replace(/\s+/g, ' ');
 }
 
-function formatDailyTasksResponse(doc) {
+let cachedTaskDefs = null;
+let cachedTaskDefsAt = 0;
+
+function invalidateActivityConfigCache() {
+  cachedTaskDefs = null;
+  cachedTaskDefsAt = 0;
+}
+
+async function getPublishedDailyTaskDefinitions() {
+  try {
+    if (cachedTaskDefs && Date.now() - cachedTaskDefsAt < 15000) {
+      return cachedTaskDefs;
+    }
+    const dbTasks = await SchoolActivityConfig.find({
+      kind: 'daily_task',
+      status: 'published',
+    })
+      .sort({ order: 1, _id: 1 })
+      .lean();
+    if (dbTasks.length > 0) {
+      cachedTaskDefs = dbTasks.map((t) => ({
+        key: t.key,
+        title: t.title,
+        description: t.description,
+        coins: t.rewardCoins || 0,
+        xp: t.rewardXp || 0,
+        target: Math.max(1, Number(t.target) || 1),
+        metric: t.metric || 'custom',
+        classNumbers: Array.isArray(t.classNumbers) ? t.classNumbers : [3, 4, 5, 6, 7, 8, 9, 10],
+      }));
+      cachedTaskDefsAt = Date.now();
+      return cachedTaskDefs;
+    }
+  } catch (_err) {
+    // Fallback to static defaults gracefully
+  }
+  return DAILY_TASK_DEFINITIONS;
+}
+
+function formatDailyTasksResponse(doc, taskDefs = cachedTaskDefs || DAILY_TASK_DEFINITIONS, classNumber = null) {
   const claimedSet = new Set((doc?.claimedRewards || []).map((r) => r.key));
-  return DAILY_TASK_DEFINITIONS.map((task) => {
+  const eligible = taskDefs.filter(
+    (task) => !classNumber || !Array.isArray(task.classNumbers) || task.classNumbers.includes(classNumber)
+  );
+  return eligible.map((task) => {
     let progress = 0;
     if (task.metric === 'login') progress = doc?.loginMarked ? 1 : 0;
     else if (task.metric === 'attendance') progress = doc?.attendanceMarked ? 1 : 0;
@@ -144,11 +188,15 @@ async function getOrCreateTodayProgress(userId) {
   return doc;
 }
 
-async function evaluateAndCreditDailyTasks(doc, userId) {
+async function evaluateAndCreditDailyTasks(doc, userId, taskDefs = null, classNumber = null) {
+  const defs = Array.isArray(taskDefs) ? taskDefs : await getPublishedDailyTaskDefinitions();
   const claimedSet = new Set((doc.claimedRewards || []).map((r) => r.key));
   const newlyAwarded = [];
 
-  for (const def of DAILY_TASK_DEFINITIONS) {
+  for (const def of defs) {
+    if (classNumber && Array.isArray(def.classNumbers) && !def.classNumbers.includes(classNumber)) {
+      continue;
+    }
     if (claimedSet.has(def.key)) continue;
 
     let met = false;
@@ -206,16 +254,18 @@ exports.getSchoolWorkspace = async (req, res, next) => {
       await doc.save();
     }
 
-    const newlyAwarded = await evaluateAndCreditDailyTasks(doc, req.user.id);
+    const profile = await Profile.findOne({ user: req.user.id }).select('grade board college studentType').lean();
+    const classNum = parseClassNumber(profile?.grade);
+    const taskDefs = await getPublishedDailyTaskDefinitions();
+    const newlyAwarded = await evaluateAndCreditDailyTasks(doc, req.user.id, taskDefs, classNum);
 
-    const [monthRecords, profile, user] = await Promise.all([
+    const [monthRecords, user] = await Promise.all([
       SchoolDailyProgress.find({
         user: req.user.id,
         dateStr: { $regex: `^${validMonth}-` },
       })
         .select('dateStr attendanceMarked problemsSolved tasksAddedToday')
         .lean(),
-      Profile.findOne({ user: req.user.id }).select('grade board college studentType').lean(),
       User.findById(req.user.id).select('tokenBalance xp level levelName streak').lean(),
     ]);
 
@@ -234,10 +284,10 @@ exports.getSchoolWorkspace = async (req, res, next) => {
       tasksAddedToday: doc.tasksAddedToday || 0,
       gamesPlayedToday: doc.gamesPlayed || 0,
       bestBubbleScore: doc.bestBubbleScore || 0,
-      dailyTasks: formatDailyTasksResponse(doc),
+      dailyTasks: formatDailyTasksResponse(doc, taskDefs, classNum),
       newlyAwarded,
       grade: profile?.grade || 'Class 3',
-      classNumber: parseClassNumber(profile?.grade),
+      classNumber: classNum,
       board: profile?.board || 'CBSE',
       balances: {
         tokenBalance: user?.tokenBalance || 0,
@@ -429,15 +479,20 @@ exports.getCurriculumForClass = async (req, res, next) => {
         else if (accuracy >= 50) recommendedDifficulty = 'medium';
       }
 
-      const chapters = (subj.chapters || []).map((ch) => {
-        const cStat = chapterStats[`${subj.subjectKey}::${ch.title}`] || { attempted: 0, correct: 0 };
-        return {
-          ...ch,
-          attempted: cStat.attempted,
-          correct: cStat.correct,
-          accuracy: cStat.attempted > 0 ? Math.round((cStat.correct / cStat.attempted) * 100) : 0,
-        };
-      });
+      const chapters = (subj.chapters || [])
+        .filter((ch) => ch.isActive !== false && !ch.isArchived)
+        .map((ch) => {
+          const cStat = chapterStats[`${subj.subjectKey}::${ch.title}`] || { attempted: 0, correct: 0 };
+          return {
+            ...ch,
+            materials: Array.isArray(ch.materials)
+              ? ch.materials.filter((m) => m.isPublished !== false)
+              : [],
+            attempted: cStat.attempted,
+            correct: cStat.correct,
+            accuracy: cStat.attempted > 0 ? Math.round((cStat.correct / cStat.attempted) * 100) : 0,
+          };
+        });
 
       return {
         ...subj,
@@ -472,7 +527,7 @@ exports.getCurriculumForClass = async (req, res, next) => {
 };
 
 async function getUserPremiumStatus(userId, role) {
-  if (role === 'admin') {
+  if (isAdminRole(role)) {
     return { isPremium: true, plan: 'yearly', status: 'active' };
   }
   const userDoc = await User.findById(userId).select('subscription').lean();
@@ -599,7 +654,7 @@ exports.checkQuestionAnswer = async (req, res, next) => {
 
     const profile = await Profile.findOne({ user: req.user.id }).select('grade board').lean();
     const studentClass = parseClassNumber(profile?.grade);
-    const isAdmin = req.user?.role === 'admin';
+    const isAdmin = isAdminRole(req.user?.role);
 
     let isCorrect = false;
     let correctAnswer = '';
@@ -933,6 +988,33 @@ exports.getSchoolAnalytics = async (req, res, next) => {
   }
 };
 
+// ─── GET /api/school/activities ─────────────────────────────────────────────
+exports.getSchoolActivities = async (req, res, next) => {
+  try {
+    const profile = await Profile.findOne({ user: req.user.id }).select('grade').lean();
+    const authClass = resolveAuthorizedClass(req, profile, req.query.classNumber);
+    if (!authClass.ok) {
+      return errorResponse(res, authClass.error, authClass.status);
+    }
+    const classNumber = authClass.classNumber;
+    const filter = {
+      status: 'published',
+      classNumbers: classNumber,
+    };
+    if (req.query.kind) filter.kind = String(req.query.kind).trim();
+    if (req.query.subjectKey && req.query.subjectKey !== 'all') {
+      filter.subjectKey = String(req.query.subjectKey).trim().toLowerCase();
+    }
+
+    const activities = await SchoolActivityConfig.find(filter)
+      .sort({ kind: 1, order: 1, createdAt: -1 })
+      .lean();
+    return successResponse(res, { classNumber, activities });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // ─── Admin / Teacher Question Bank Management ──────────────────────────────────
 exports.adminGetQuestions = async (req, res, next) => {
   try {
@@ -973,7 +1055,7 @@ exports.adminCreateQuestion = async (req, res, next) => {
 exports.adminUpdateQuestionStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
-    if (!['draft', 'reviewed', 'published'].includes(status)) {
+    if (!['draft', 'reviewed', 'published', 'archived'].includes(status)) {
       return errorResponse(res, 'Invalid publication status', 400);
     }
     const updated = await SchoolQuestion.findByIdAndUpdate(
@@ -994,6 +1076,8 @@ exports._shared = {
   getUserPremiumStatus,
   normalizeAnswerText,
   formatDailyTasksResponse,
+  getPublishedDailyTaskDefinitions,
+  invalidateActivityConfigCache,
   getOrCreateTodayProgress,
   evaluateAndCreditDailyTasks,
 };

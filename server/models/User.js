@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type:    String,
-      enum:    ['student', 'admin'],
+      enum:    ['student', 'admin', 'super_admin'],
       default: 'student',
     },
     studentType: {
@@ -64,6 +64,37 @@ const userSchema = new mongoose.Schema(
     isActive: {
       type:    Boolean,
       default: true,
+    },
+    isBlocked: {
+      type:    Boolean,
+      default: false,
+    },
+    blockReason: {
+      type:    String,
+      trim:    true,
+      default: '',
+    },
+    blockedAt: {
+      type: Date,
+      default: null,
+    },
+    blockedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref:  'User',
+      default: null,
+    },
+    isDeleted: {
+      type:    Boolean,
+      default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
+    deletedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref:  'User',
+      default: null,
     },
     lastLoginAt: {
       type: Date,
@@ -155,6 +186,8 @@ userSchema.index({ xp: -1 });
 userSchema.index({ tokenBalance: -1 });
 userSchema.index({ streak: -1 });
 userSchema.index({ studentType: 1, isActive: 1, xp: -1 });
+userSchema.index({ role: 1, isDeleted: 1, isBlocked: 1 });
+userSchema.index({ createdAt: -1 });
 
 // ─── Instance method: comparePassword ───────────────────────────────────────
 userSchema.methods.comparePassword = async function (candidatePassword) {

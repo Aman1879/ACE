@@ -115,6 +115,14 @@ const publicContactLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const adminAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  message: { success: false, message: 'Too many administrator authentication attempts. Please try again shortly.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // ─── DB Connectivity Guard (Fail-Closed when DB Disconnected) ───────────────
 const offlineFallback = require('./middleware/offlineFallback');
 app.use('/api', offlineFallback);
@@ -137,6 +145,7 @@ const gamificationRoutes  = require('./routes/gamificationRoutes');
 const storeRoutes         = require('./routes/storeRoutes');
 const leaderboardRoutes   = require('./routes/leaderboardRoutes');
 const notificationRoutes  = require('./routes/notificationRoutes');
+const adminAuthRoutes     = require('./routes/adminAuthRoutes');
 const adminRoutes         = require('./routes/adminRoutes');
 const publicRoutes        = require('./routes/publicRoutes');
 const schoolRoutes        = require('./routes/schoolRoutes');
@@ -159,6 +168,7 @@ app.use('/api/gamification',  gamificationRoutes);
 app.use('/api/store',         storeRoutes);
 app.use('/api/leaderboard',   leaderboardRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin/auth',    adminAuthLimiter, adminAuthRoutes);
 app.use('/api/admin',         adminRoutes);
 app.use('/api/public/users/:username/contact', publicContactLimiter);
 app.use('/api/public',        publicRoutes);

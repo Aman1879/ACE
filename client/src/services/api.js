@@ -38,7 +38,11 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('ace_token');
       const currentPath = window.location.pathname;
-      if (isNativeMobile()) {
+      if (currentPath.startsWith('/admin')) {
+        if (!currentPath.includes('/admin/login')) {
+          window.location.href = '/admin/login';
+        }
+      } else if (isNativeMobile()) {
         if (
           currentPath !== '/' &&
           !currentPath.startsWith('/mobile') &&

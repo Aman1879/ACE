@@ -14,6 +14,7 @@ import {
 import toast from 'react-hot-toast';
 import BrandLogo from '../../components/common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
+import { isSuperAdmin } from '../../utils/adminAuth';
 
 export default function MobileLoginPage() {
   const { login } = useAuth();
@@ -52,7 +53,12 @@ export default function MobileLoginPage() {
 
     try {
       setLoading(true);
-      await login(cleanEmail, password);
+      const loggedUser = await login(cleanEmail, password);
+      if (isSuperAdmin(loggedUser)) {
+        toast.success('Welcome to ACE Super Admin Control Centre!');
+        navigate('/admin', { replace: true });
+        return;
+      }
       toast.success('Welcome back to ACE!');
       navigate('/dashboard', { replace: true });
     } catch (err) {

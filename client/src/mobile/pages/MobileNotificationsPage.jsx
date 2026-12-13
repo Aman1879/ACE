@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, CheckCheck, RefreshCw, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, CheckCheck, ExternalLink, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   deleteNotification,
@@ -15,60 +16,92 @@ import {
   MobileSkeletonCard,
 } from '../components/MobileUI';
 
+const MOBILE_CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'unread', label: 'Unread' },
+  { id: 'learning_content', label: 'Learning' },
+  { id: 'new_game', label: 'Games' },
+  { id: 'app_update', label: 'Updates' },
+  { id: 'rewards', label: 'Rewards' },
+];
+
 export default function MobileNotificationsPage({ onUnreadSynced }) {
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState('all'); // 'all' | 'unread'
+  const [filter, setFilter] = useState('all');
 
-  const loadNotifications = useCallback(async (isRefresh = false) => {
-    try {
-      setError('');
-      if (isRefresh) setRefreshing(true);
-      else setLoading(true);
+  const loadNotifications = useCallback(
+    async (isRefresh = false) => {
+      try {
+        setError('');
+        if (isRefresh) setRefreshing(true);
+        else setLoading(true);
 
-      const res = await getNotifications({ limit: 40 });
-      const list = Array.isArray(res?.data?.data)
-        ? res.data.data
-        : Array.isArray(res?.data)
-        ? res.data
-        : [];
-      setItems(list);
-      onUnreadSynced?.(list.filter((n) => !n.isRead).length);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Unable to load notifications.');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [onUnreadSynced]);
+        const res = await getNotifications({ limit: 60 });
+        const list = Array.isArray(res?.data?.data)
+          ? res.data.data
+          : Array.isArray(res?.data)
+          ? res.data
+          : [];
+        setItems(list);
+        onUnreadSynced?.(list.filter((n) => !n.isRead).length);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Unable to load notifications.');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [onUnreadSynced]
+  );
 
   useEffect(() => {
     loadNotifications(false);
+    const onUpdated = () => loadNotifications(true);
+    window.addEventListener('ace-notifications-updated', onUpdated);
+    return () => window.removeEventListener('ace-notifications-updated', onUpdated);
   }, [loadNotifications]);
 
-  const unreadCount = useMemo(
-    () => items.filter((n) => !n.isRead).length,
-    [items]
-  );
+  const unreadCount = useMemo(() => items.filter((n) => !n.isRead).length, [items]);
 
-  const visibleItems = useMemo(
-    () => (filter === 'unread' ? items.filter((n) => !n.isRead) : items),
-    [items, filter]
-  );
+  const visibleItems = useMemo(() => {
+    return items.filter((n) => {
+      if (filter === 'all') return true;
+      if (filter === 'unread') return !n.isRead;
+      if (filter === 'rewards') {
+        return (
+          n.category === 'rewards' ||
+          ['xp_earned', 'token_earned', 'badge_unlocked', 'streak_milestone', 'coin_adjustment'].includes(
+            n.type
+          )
+        );
+      }
+      return n.category === filter || n.type === filter;
+    });
+  }, [items, filter]);
 
-  const handleMarkRead = async (notif) => {
-    if (notif.isRead) return;
-    try {
-      await markRead(notif._id);
-      setItems((prev) => {
-        const next = prev.map((n) => (n._id === notif._id ? { ...n, isRead: true } : n));
-        onUnreadSynced?.(next.filter((n) => !n.isRead).length);
-        return next;
-      });
-    } catch {
-      toast.error('Could not mark notification as read.');
+  const handleOpenNotification = async (notif) => {
+    if (!notif.isRead) {
+      try {
+        await markRead(notif._id);
+        setItems((prev) => {
+          const next = prev.map((n) =>
+            n._id === notif._id ? { ...n, isRead: true } : n
+          );
+          onUnreadSynced?.(next.filter((n) => !n.isRead).length);
+          return next;
+        });
+      } catch {
+        toast.error('Could not mark notification as read.');
+      }
+    }
+
+    const target = notif.deepLink || notif.data?.deepLink;
+    if (target && target.startsWith('/') && target !== '/dashboard/notifications') {
+      navigate(target);
     }
   };
 
@@ -135,25 +168,23 @@ export default function MobileNotificationsPage({ onUnreadSynced }) {
           </div>
         </div>
 
-        {/* Filter Chips */}
-        <div className="flex items-center gap-2">
-          {[
-            { id: 'all', label: `All (${items.length})` },
-            { id: 'unread', label: `Unread (${unreadCount})` },
-          ].map((tab) => {
+        {/* Category Filter Strip */}
+        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-0.5">
+          {MOBILE_CATEGORIES.map((tab) => {
             const active = filter === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`h-9 px-4 rounded-full text-xs font-bold border transition-colors ${
+                className={`h-9 px-3.5 rounded-full text-xs font-bold border shrink-0 transition-colors ${
                   active
                     ? 'bg-[#1B1B1B] text-white border-[#1B1B1B]'
                     : 'bg-white text-[#5F584F] border-[#E6DFD3]'
                 }`}
               >
                 {tab.label}
+                {tab.id === 'unread' && unreadCount > 0 ? ` (${unreadCount})` : ''}
               </button>
             );
           })}
@@ -171,54 +202,80 @@ export default function MobileNotificationsPage({ onUnreadSynced }) {
           <MobileEmptyState
             icon={Bell}
             title={filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
-            description="Streak milestones, test results, coin rewards and reminders will appear here."
+            description="Announcements, app updates, streak milestones, and coin rewards will stay available here."
           />
         ) : (
           <div className="space-y-2.5">
-            {visibleItems.map((n) => (
-              <div
-                key={n._id}
-                role="button"
-                tabIndex={0}
-                onClick={() => handleMarkRead(n)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') handleMarkRead(n);
-                }}
-                className={`p-4 rounded-2xl border transition-colors cursor-pointer ${
-                  n.isRead
-                    ? 'bg-white border-[#EAE2D6]'
-                    : 'bg-[#FFF5EC] border-[#FFD6B8] shadow-sm'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {!n.isRead && (
-                      <span className="w-2 h-2 rounded-full bg-[#FF6B00] shrink-0" />
-                    )}
-                    <h3 className="text-sm font-bold text-[#1B1B1B] truncate">
-                      {n.title || 'ACE Update'}
-                    </h3>
-                  </div>
+            {visibleItems.map((n) => {
+              const target = n.deepLink || n.data?.deepLink;
+              const img = n.imageUrl || n.data?.imageUrl;
+              const important = Boolean(n.isImportant || n.data?.isImportant);
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] font-medium text-[#6B7280]">
-                      {formatRelativeTime(n.createdAt)}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Delete notification"
-                      onClick={(e) => handleDelete(e, n._id)}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[#9B9388] hover:text-red-500"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+              return (
+                <div
+                  key={n._id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleOpenNotification(n)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') handleOpenNotification(n);
+                  }}
+                  className={`p-4 rounded-2xl border transition-colors cursor-pointer ${
+                    important && !n.isRead
+                      ? 'bg-[#FFF3E6] border-[#FF6B00]/50 shadow-sm'
+                      : n.isRead
+                      ? 'bg-white border-[#EAE2D6]'
+                      : 'bg-[#FFF5EC] border-[#FFD6B8] shadow-sm'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {!n.isRead && (
+                        <span className="w-2 h-2 rounded-full bg-[#FF6B00] shrink-0" />
+                      )}
+                      <h3 className="text-sm font-bold text-[#1B1B1B] truncate">
+                        {n.title || 'ACE Update'}
+                      </h3>
+                      {important && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#FF6B00] text-white text-[9px] font-bold inline-flex items-center gap-0.5 shrink-0">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          Key
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] font-medium text-[#6B7280]">
+                        {formatRelativeTime(n.createdAt)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Delete notification"
+                        onClick={(e) => handleDelete(e, n._id)}
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#9B9388] hover:text-red-500"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
+                  <p className="text-xs text-[#5F584F] leading-relaxed mt-1.5">
+                    {n.message}
+                  </p>
+                  {img && (
+                    <img
+                      src={img}
+                      alt={n.title || 'Notification banner'}
+                      className="mt-2.5 w-full max-h-36 object-cover rounded-xl border border-[#EAE2D6]"
+                    />
+                  )}
+                  {target && target !== '/dashboard/notifications' && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF6B00] mt-2">
+                      Open <ExternalLink className="w-3 h-3" />
+                    </span>
+                  )}
                 </div>
-                <p className="text-xs text-[#5F584F] leading-relaxed mt-1.5">
-                  {n.message}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

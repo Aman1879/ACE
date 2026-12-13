@@ -19,6 +19,12 @@ const xpTransactionSchema = new mongoose.Schema(
     metadata:      { type: mongoose.Schema.Types.Mixed },
     balanceBefore: { type: Number },
     balanceAfter:  { type: Number },
+    adminId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref:  'User',
+      default: null,
+    },
+    auditNote:     { type: String, trim: true, default: '' },
     idempotencyKey:{ type: String, sparse: true, unique: true },
   },
   { timestamps: true }

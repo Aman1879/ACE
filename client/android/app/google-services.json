@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1014455138856",
+    "project_id": "acecarrer-57fbb",
+    "storage_bucket": "acecarrer-57fbb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1014455138856:android:5c4b95f21e4de179a1d31d",
+        "android_client_info": {
+          "package_name": "com.acecareer.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDmeAJKN39gNqM-iZavQSwfEfEfut4PqPs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

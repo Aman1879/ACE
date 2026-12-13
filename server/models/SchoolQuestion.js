@@ -107,8 +107,13 @@ const schoolQuestionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['draft', 'reviewed', 'published'],
+      enum: ['draft', 'reviewed', 'published', 'archived'],
       default: 'published',
+    },
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
     },
     timesAttempted: {
       type: Number,

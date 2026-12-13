@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { isAdminRole } from '../../utils/adminAuth';
 import Avatar from '../common/Avatar';
 import {
   getNotifications,
@@ -76,6 +77,13 @@ export default function DashboardNavbar({ onMobileToggle, collapsed }) {
 
   useEffect(() => {
     fetchUnread();
+    const onFocus = () => fetchUnread();
+    window.addEventListener('focus', onFocus);
+    const interval = setInterval(fetchUnread, 60000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -151,6 +159,13 @@ export default function DashboardNavbar({ onMobileToggle, collapsed }) {
       } catch {
         // ignore
       }
+    }
+    const target = notif.deepLink || notif.data?.deepLink;
+    setShowNotifDropdown(false);
+    if (target && target.startsWith('/')) {
+      navigate(target);
+    } else {
+      navigate('/dashboard/notifications');
     }
   };
 
@@ -321,6 +336,15 @@ export default function DashboardNavbar({ onMobileToggle, collapsed }) {
                       ))
                     )}
                   </div>
+                  <div className="pt-3 mt-2 border-t border-[#E6DFD3] text-center">
+                    <Link
+                      to="/dashboard/notifications"
+                      onClick={() => setShowNotifDropdown(false)}
+                      className="text-xs font-bold text-[#FF6B00] hover:underline"
+                    >
+                      Open Notification Centre →
+                    </Link>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -339,7 +363,13 @@ export default function DashboardNavbar({ onMobileToggle, collapsed }) {
                 <p className="text-[11px] font-bold text-[#1C1814] leading-tight">
                   {user?.name || 'Student'}{' '}
                   <span className="text-[10px] font-semibold text-[#9F8566]">
-                    ({user?.role === 'admin' ? 'Admin' : 'Student'})
+                    (
+                    {isAdminRole(user?.role)
+                      ? user?.role === 'super_admin'
+                        ? 'Super Admin'
+                        : 'Admin'
+                      : 'Student'}
+                    )
                   </span>
                 </p>
                 <p className="text-[9px] text-[#645D54] leading-none">

@@ -1,12 +1,15 @@
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const User = require('../models/User');
+const { isAdminRole } = require('./admin');
 
-const getJwtSecret = () => {
+exports.getJwtSecret = () => {
   if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
   if (process.env.NODE_ENV !== 'production') return 'ace_secret_dev_key';
   throw new Error('JWT_SECRET must be set in production');
 };
+
+const getJwtSecret = exports.getJwtSecret;
 
 /**
  * protect – require a valid JWT; attaches fresh req.user from MongoDB.
@@ -31,9 +34,15 @@ exports.protect = async (req, res, next) => {
       return res.status(503).json({ success: false, message: 'Database unavailable' });
     }
 
-    const user = await User.findById(decoded.id).select('_id role isActive tokenVersion studentType');
-    if (!user || !user.isActive) {
+    const user = await User.findById(decoded.id).select('_id role isActive isBlocked blockReason isDeleted tokenVersion studentType');
+    if (!user || !user.isActive || user.isDeleted) {
       return res.status(401).json({ success: false, message: 'User no longer exists or has been deactivated' });
+    }
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: user.blockReason ? `Account blocked: ${user.blockReason}` : 'Account has been blocked by administration',
+      });
     }
 
     if ((decoded.tv || 0) !== (user.tokenVersion || 0)) {
@@ -75,8 +84,8 @@ exports.optionalAuth = async (req, _res, next) => {
     }
 
     const decoded = jwt.verify(token, getJwtSecret());
-    const user = await User.findById(decoded.id).select('_id role isActive tokenVersion studentType');
-    if (user && user.isActive && (decoded.tv || 0) === (user.tokenVersion || 0)) {
+    const user = await User.findById(decoded.id).select('_id role isActive isBlocked isDeleted tokenVersion studentType');
+    if (user && user.isActive && !user.isDeleted && !user.isBlocked && (decoded.tv || 0) === (user.tokenVersion || 0)) {
       req.user = {
         id: user._id.toString(),
         role: user.role,
@@ -93,7 +102,7 @@ exports.optionalAuth = async (req, _res, next) => {
  * requireSchoolTrack – ensure only school students (or admins) access School endpoints.
  */
 exports.requireSchoolTrack = (req, res, next) => {
-  if (req.user?.role === 'admin') return next();
+  if (isAdminRole(req.user?.role)) return next();
   if (String(req.user?.studentType || '').toLowerCase().includes('school')) {
     return next();
   }

@@ -78,9 +78,17 @@ const seedOnConnect = async () => {
     if (typeof seedInitialData === 'function') {
       await seedInitialData();
     }
+    const { seedSuperAdmin } = require('../utils/seedSuperAdmin');
+    if (typeof seedSuperAdmin === 'function') {
+      await seedSuperAdmin();
+    }
     const { seedSchoolCurriculum } = require('../utils/seedSchoolCurriculum');
     if (typeof seedSchoolCurriculum === 'function') {
       await seedSchoolCurriculum();
+    }
+    const { seedSchoolActivities } = require('../utils/seedSchoolActivities');
+    if (typeof seedSchoolActivities === 'function') {
+      await seedSchoolActivities();
     }
   } catch (seedErr) {
     console.warn('Seed notice:', seedErr.message);

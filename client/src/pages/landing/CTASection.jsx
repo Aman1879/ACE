@@ -5,8 +5,11 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import { FadeIn } from '../../components/common/MotionPrimitives';
 
+import { isSuperAdmin } from '../../utils/adminAuth';
+
 export default function CTASection({ track = 'college' }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const superAdmin = isSuperAdmin(user);
   const { openLogin, openRegister } = useAuthModal();
   const isSchool = track === 'school';
 
@@ -53,10 +56,10 @@ export default function CTASection({ track = 'college' }) {
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
                 {isAuthenticated ? (
                   <Link
-                    to="/dashboard"
+                    to={superAdmin ? '/admin' : '/dashboard'}
                     className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#D8B692] hover:bg-[#e5c7a7] text-[#14110F] font-semibold text-sm tracking-wide shadow-sm transition-all duration-300 w-full sm:w-auto group"
                   >
-                    <span>Go to Dashboard</span>
+                    <span>{superAdmin ? 'Open Control Centre' : 'Go to Dashboard'}</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 ) : (
@@ -70,13 +73,15 @@ export default function CTASection({ track = 'college' }) {
                   </button>
                 )}
                 {isAuthenticated ? (
-                  <Link
-                    to="/dashboard/portfolio"
-                    className="inline-flex items-center justify-center gap-2 font-semibold text-sm text-[#EAE4DC] hover:text-white px-7 py-3.5 rounded-lg border border-white/25 hover:border-white/50 hover:bg-white/[0.06] transition-all w-full sm:w-auto"
-                  >
-                    <Terminal className="w-4 h-4 text-[#FFA116]" />
-                    <span>View My Portfolio</span>
-                  </Link>
+                  !superAdmin ? (
+                    <Link
+                      to="/dashboard/portfolio"
+                      className="inline-flex items-center justify-center gap-2 font-semibold text-sm text-[#EAE4DC] hover:text-white px-7 py-3.5 rounded-lg border border-white/25 hover:border-white/50 hover:bg-white/[0.06] transition-all w-full sm:w-auto"
+                    >
+                      <Terminal className="w-4 h-4 text-[#FFA116]" />
+                      <span>View My Portfolio</span>
+                    </Link>
+                  ) : null
                 ) : (
                   <button
                     type="button"

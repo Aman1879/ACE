@@ -320,6 +320,18 @@ exports.login = async (req, res, next) => {
       return errorResponse(res, 'Invalid credentials', 401);
     }
 
+    if (user.isDeleted) {
+      return errorResponse(res, 'This account has been removed. Please contact support.', 403);
+    }
+
+    if (user.isBlocked) {
+      return errorResponse(
+        res,
+        user.blockReason ? `Account blocked: ${user.blockReason}` : 'Your account has been blocked by ACE administration.',
+        403
+      );
+    }
+
     if (!user.isActive) {
       return errorResponse(res, 'Account has been deactivated. Please contact support.', 403);
     }
@@ -335,8 +347,10 @@ exports.login = async (req, res, next) => {
       await ensureUserAceId(user);
     }
 
-    // Check, continue or reset streak on daily login
-    await checkAndSyncStreak(user._id, true);
+    // Check, continue or reset streak on daily login (students only)
+    if (user.role === 'student') {
+      await checkAndSyncStreak(user._id, true);
+    }
     const freshUser = await User.findById(user._id);
 
     return sendTokenResponse(freshUser, 200, res, 'Login successful');
@@ -346,10 +360,43 @@ exports.login = async (req, res, next) => {
 };
 
 // ─── @route  POST /api/auth/logout ───────────────────────────────────────────
-exports.logout = (req, res) => {
+exports.logout = async (req, res) => {
+  try {
+    let token = null;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.ace_token) {
+      token = req.cookies.ace_token;
+    }
+
+    if (token && token !== 'none') {
+      const jwt = require('jsonwebtoken');
+      const { getJwtSecret } = require('../middleware/auth');
+      try {
+        const decoded = jwt.verify(token, getJwtSecret());
+        if (decoded?.id) {
+          await User.findByIdAndUpdate(decoded.id, { $inc: { tokenVersion: 1 } });
+          if (req.body?.fcmToken) {
+            const DeviceToken = require('../models/DeviceToken');
+            await DeviceToken.deleteOne({
+              user: decoded.id,
+              token: String(req.body.fcmToken).trim(),
+            });
+          }
+        }
+      } catch (_err) {
+        // Token may already be expired/invalid — continue clearing cookie cleanly
+      }
+    }
+  } catch (_outer) {
+    // Non-fatal logout guard
+  }
+
   res.cookie('ace_token', 'none', {
     expires:  new Date(Date.now() + 1000),
     httpOnly: true,
+    secure:   process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
   });
   return successResponse(res, null, 'Logged out successfully');
 };
@@ -587,6 +634,7 @@ exports.deleteMyAccount = async (req, res, next) => {
     const SchoolGameSession = require('../models/SchoolGameSession');
     const SchoolQuestionList = require('../models/SchoolQuestionList');
     const SchoolStudyPlanEnrollment = require('../models/SchoolStudyPlanEnrollment');
+    const DeviceToken = require('../models/DeviceToken');
 
     await Promise.all([
       Profile.deleteMany({ user: userId }),
@@ -614,6 +662,7 @@ exports.deleteMyAccount = async (req, res, next) => {
       SchoolGameSession.deleteMany({ user: userId }),
       SchoolQuestionList.deleteMany({ user: userId }),
       SchoolStudyPlanEnrollment.deleteMany({ user: userId }),
+      DeviceToken.deleteMany({ user: userId }),
       EmailVerification.deleteMany({ email: user.email }),
     ]);
 

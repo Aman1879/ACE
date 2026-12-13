@@ -6,6 +6,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { useAuth } from '../context/AuthContext.jsx';
 import LoadingScreen from '../components/common/LoadingScreen.jsx';
 import AdminRoute from '../routes/AdminRoute.jsx';
+import { isSuperAdmin } from '../utils/adminAuth.js';
 import MobileDashboardLayout from './components/MobileDashboardLayout.jsx';
 import MobileAdminLayout from './components/MobileAdminLayout.jsx';
 import './mobile.css';
@@ -19,6 +20,8 @@ import {
   markOnboardingCompleted,
 } from './utils/onboardingStorage.js';
 import { isNativeMobile } from './utils/platform.js';
+import { getUnreadCount } from '../services/notificationService';
+import { setupNativePushNotifications } from './utils/pushNotifications.js';
 
 // Existing shared pages loaded lazily
 const PublicProfilePage = lazy(() => import('../pages/portfolio/PublicProfilePage.jsx'));
@@ -53,22 +56,30 @@ const SchoolListsPage = lazy(() => import('../pages/dashboard/SchoolListsPage.js
 const SchoolPremiumPage = lazy(() => import('../pages/dashboard/SchoolPremiumPage.jsx'));
 const SchoolCheatsheetsPage = lazy(() => import('../pages/dashboard/SchoolCheatsheetsPage.jsx'));
 
+const AdminLoginPage = lazy(() => import('../pages/admin/AdminLoginPage.jsx'));
 const AdminOverview = lazy(() => import('../pages/admin/AdminOverview.jsx'));
 const AdminUsers = lazy(() => import('../pages/admin/AdminUsers.jsx'));
+const AdminContent = lazy(() => import('../pages/admin/AdminContent.jsx'));
 const AdminStore = lazy(() => import('../pages/admin/AdminStore.jsx'));
 const AdminOrders = lazy(() => import('../pages/admin/AdminOrders.jsx'));
 const AdminRewardRules = lazy(() => import('../pages/admin/AdminRewardRules.jsx'));
+const AdminAnnouncements = lazy(() => import('../pages/admin/AdminAnnouncements.jsx'));
+const AdminAuditLogs = lazy(() => import('../pages/admin/AdminAuditLogs.jsx'));
+const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage.jsx'));
 
-function NativeGuestRoute({ isAuthenticated }) {
+function NativeGuestRoute({ isAuthenticated, user }) {
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={isSuperAdmin(user) ? '/admin' : '/dashboard'} replace />;
   }
   return <Outlet />;
 }
 
-function NativeProtectedRoute({ isAuthenticated, onboardingDone }) {
+function NativeProtectedRoute({ isAuthenticated, user, onboardingDone }) {
   if (!isAuthenticated) {
     return <Navigate to={onboardingDone ? '/mobile/welcome' : '/'} replace />;
+  }
+  if (isSuperAdmin(user)) {
+    return <Navigate to="/admin" replace />;
   }
   return <Outlet />;
 }
@@ -87,7 +98,7 @@ function NativeOnboardingRoute({ onboardingDone, slideIndex, onSlideChange, onCo
 }
 
 export default function NativeAppRoutes() {
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -95,6 +106,8 @@ export default function NativeAppRoutes() {
   const [onboardingDone, setOnboardingDone] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
+  const superAdminUser = isSuperAdmin(user);
+  const authenticatedHome = superAdminUser ? '/admin' : '/dashboard';
 
   const hasOpenOverlayRef = useRef(false);
   const closeOverlaysRef = useRef(null);
@@ -106,6 +119,41 @@ export default function NativeAppRoutes() {
     StatusBar.setStyle({ style: Style.Light }).catch(() => {});
     StatusBar.setBackgroundColor({ color: '#FFFDF8' }).catch(() => {});
   }, []);
+
+  // Register Android FCM push notifications cleanly for authenticated users
+  useEffect(() => {
+    if (!isNativeMobile() || !isAuthenticated || !user?._id) return undefined;
+
+    let cancelled = false;
+    let cleanupFn = null;
+
+    const refreshUnread = () => {
+      getUnreadCount()
+        .then((res) => {
+          if (!cancelled) {
+            setUnreadCount(res?.data?.count || 0);
+          }
+        })
+        .catch(() => {});
+    };
+
+    setupNativePushNotifications({
+      user,
+      navigate,
+      onNotificationArrived: refreshUnread,
+    }).then((cleanup) => {
+      if (cancelled) {
+        cleanup?.();
+      } else {
+        cleanupFn = cleanup;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      cleanupFn?.();
+    };
+  }, [isAuthenticated, user?._id, navigate]);
 
   // Check onboarding persistence on startup
   useEffect(() => {
@@ -155,12 +203,14 @@ export default function NativeAppRoutes() {
 
   const backStateRef = useRef({
     isAuthenticated,
+    isSuperAdminUser: superAdminUser,
     onboardingDone,
     slideIndex,
     pathname: location.pathname,
   });
   backStateRef.current = {
     isAuthenticated,
+    isSuperAdminUser: superAdminUser,
     onboardingDone,
     slideIndex,
     pathname: location.pathname,
@@ -192,6 +242,7 @@ export default function NativeAppRoutes() {
 
           const {
             isAuthenticated: authed,
+            isSuperAdminUser: isSuperAdminBack,
             onboardingDone: done,
             slideIndex: currentSlide,
             pathname: path,
@@ -224,13 +275,28 @@ export default function NativeAppRoutes() {
             return;
           }
 
-          // 5. Authenticated dashboard root exits app cleanly
+          // 5. Super Admin remains locked inside the Admin Control Centre
+          if (isSuperAdminBack) {
+            if (path === '/admin' || path === '/') {
+              safeExitApp();
+              return;
+            }
+            const historyIdx = window.history.state?.idx ?? 0;
+            if (canGoBack && historyIdx > 0) {
+              navigate(-1);
+            } else {
+              navigate('/admin', { replace: true });
+            }
+            return;
+          }
+
+          // 6. Authenticated student dashboard root exits app cleanly
           if (path === '/dashboard' || path === '/') {
             safeExitApp();
             return;
           }
 
-          // 6. Nested dashboard / admin views navigate back cleanly
+          // 7. Nested dashboard / admin views navigate back cleanly
           const historyIdx = window.history.state?.idx ?? 0;
           if (canGoBack && historyIdx > 0) {
             navigate(-1);
@@ -268,7 +334,7 @@ export default function NativeAppRoutes() {
           path="/"
           element={
             isAuthenticated ? (
-              <Navigate to="/dashboard" replace />
+              <Navigate to={authenticatedHome} replace />
             ) : onboardingDone ? (
               <Navigate to="/mobile/welcome" replace />
             ) : (
@@ -287,7 +353,7 @@ export default function NativeAppRoutes() {
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
         {/* Guest-only native auth flow */}
-        <Route element={<NativeGuestRoute isAuthenticated={isAuthenticated} />}>
+        <Route element={<NativeGuestRoute isAuthenticated={isAuthenticated} user={user} />}>
           <Route
             path="/mobile/onboarding"
             element={
@@ -312,6 +378,7 @@ export default function NativeAppRoutes() {
           element={
             <NativeProtectedRoute
               isAuthenticated={isAuthenticated}
+              user={user}
               onboardingDone={onboardingDone}
             />
           }
@@ -324,6 +391,7 @@ export default function NativeAppRoutes() {
           element={
             <NativeProtectedRoute
               isAuthenticated={isAuthenticated}
+              user={user}
               onboardingDone={onboardingDone}
             />
           }
@@ -399,14 +467,23 @@ export default function NativeAppRoutes() {
           <Route path="/cheatsheets" element={<Navigate to="/dashboard/cheatsheets" replace />} />
         </Route>
 
+        {/* Dedicated Admin Login */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+
         {/* Admin routes */}
         <Route element={<AdminRoute />}>
           <Route path="/admin" element={<MobileAdminLayout />}>
             <Route index element={<AdminOverview />} />
             <Route path="users" element={<AdminUsers />} />
+            <Route path="content" element={<AdminContent />} />
+            <Route path="rewards" element={<AdminRewardRules />} />
             <Route path="store" element={<AdminStore />} />
             <Route path="orders" element={<AdminOrders />} />
-            <Route path="rewards" element={<AdminRewardRules />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
+            <Route element={<AdminRoute requireSuperAdmin />}>
+              <Route path="announcements" element={<AdminAnnouncements />} />
+              <Route path="audit-logs" element={<AdminAuditLogs />} />
+            </Route>
           </Route>
         </Route>
 
@@ -415,7 +492,7 @@ export default function NativeAppRoutes() {
           path="*"
           element={
             isAuthenticated ? (
-              <Navigate to="/dashboard" replace />
+              <Navigate to={authenticatedHome} replace />
             ) : (
               <Navigate to={onboardingDone ? '/mobile/welcome' : '/'} replace />
             )

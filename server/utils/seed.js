@@ -240,19 +240,24 @@ const seedInitialData = async () => {
     );
   }
 
-  // 3. Demo Admin User
-  const existingAdmin = await User.findOne({ email: 'admin@ace.dev' });
-  if (!existingAdmin) {
-    const admin = await User.create({
-      name:     'ACE Admin',
-      email:    'admin@ace.dev',
-      password: 'Admin@123',
-      role:     'admin',
-      username: 'ace-admin',
-    });
-    await Profile.create({ user: admin._id });
-    await Streak.create({ user: admin._id });
-    console.log('   ✅ Admin user ready: admin@ace.dev / Admin@123');
+  // 3. Optional Dev-only Demo Admin (never auto-created with hardcoded password in production)
+  if (process.env.NODE_ENV !== 'production' && process.env.SEED_DEMO_ADMIN === 'true') {
+    const existingAdmin = await User.findOne({ email: 'admin@ace.dev' });
+    if (!existingAdmin) {
+      const demoPass = process.env.DEMO_ADMIN_PASSWORD;
+      if (demoPass) {
+        const admin = await User.create({
+          name:     'ACE Admin',
+          email:    'admin@ace.dev',
+          password: demoPass,
+          role:     'admin',
+          username: 'ace-admin',
+        });
+        await Profile.create({ user: admin._id });
+        await Streak.create({ user: admin._id });
+        console.log('   ✅ Dev admin user ready: admin@ace.dev');
+      }
+    }
   }
 
   // 4. Demo Student Showcase User (Aman Kumar)
