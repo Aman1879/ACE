@@ -10,6 +10,7 @@ import CodingCareerSection from './CodingCareerSection';
 import GamificationSection from './GamificationSection';
 import StorePreviewSection from './StorePreviewSection';
 import PortfolioShowcaseSection from './PortfolioShowcaseSection';
+import MobileAppSection from './MobileAppSection';
 import CTASection from './CTASection';
 import Footer from '../../components/layout/Footer';
 
@@ -46,6 +47,7 @@ export default function LandingPage() {
         <GamificationSection track={track} />
         <StorePreviewSection track={track} />
         <PortfolioShowcaseSection track={track} />
+        <MobileAppSection track={track} />
         <CTASection track={track} />
       </main>
       <Footer />

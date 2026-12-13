@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { GraduationCap, School } from 'lucide-react';
+import { Download, GraduationCap, School } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import WorkspacePhotoStage from '../../components/landing/WorkspacePhotoStage';
@@ -182,6 +182,23 @@ export default function HeroSection({ track = 'college', onSelectTrack = null })
                 Get Started
               </button>
             )}
+          </motion.div>
+
+          {/* Direct Public Android App APK Download Pill */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 1.05, ease: HERO_EASE }}
+            className="flex flex-wrap items-center gap-3 pt-1"
+          >
+            <a
+              href="/downloads/ACE-Android.apk"
+              download="ACE-Android.apk"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[6px] bg-white/[0.08] hover:bg-[#FF6B00] border border-[#D5CEC4]/30 hover:border-[#FF6B00] text-[#F7F4EE] text-xs font-semibold transition-all duration-300"
+            >
+              <Download className="w-3.5 h-3.5 text-[#FFA116]" />
+              <span>Download Android APK</span>
+            </a>
           </motion.div>
         </div>
       </div>

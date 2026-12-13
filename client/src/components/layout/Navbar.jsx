@@ -34,6 +34,7 @@ export default function Navbar() {
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'Gamification', href: '#gamification' },
     { label: 'ACE Store', href: '#store' },
+    { label: 'Android App', href: '#mobile-app' },
   ];
 
   const handleNavClick = (e, href) => {

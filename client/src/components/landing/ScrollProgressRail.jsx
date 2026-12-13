@@ -11,6 +11,7 @@ const SECTIONS = [
   { id: 'gamification', label: 'Rewards' },
   { id: 'store', label: 'Store' },
   { id: 'portfolio', label: 'Portfolio' },
+  { id: 'mobile-app', label: 'Android App' },
   { id: 'cta', label: 'Begin' },
 ];
 

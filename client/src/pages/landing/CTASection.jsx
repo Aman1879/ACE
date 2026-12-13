@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Terminal } from 'lucide-react';
+import { ArrowRight, Download, Sparkles, Terminal } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import { FadeIn } from '../../components/common/MotionPrimitives';
@@ -87,6 +87,17 @@ export default function CTASection({ track = 'college' }) {
                     <span>Student Login</span>
                   </button>
                 )}
+              </div>
+
+              <div className="pt-2 flex justify-center">
+                <a
+                  href="/downloads/ACE-Android.apk"
+                  download="ACE-Android.apk"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FF6B00]/15 hover:bg-[#FF6B00] border border-[#FF6B00]/40 text-[#FFA116] hover:text-white text-xs font-bold transition-all"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Direct Android Download (ACE-Android.apk)</span>
+                </a>
               </div>
             </div>
           </div>

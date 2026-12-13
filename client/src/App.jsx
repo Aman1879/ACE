@@ -6,6 +6,9 @@ import LoadingScreen from './components/common/LoadingScreen.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import GuestRoute from './routes/GuestRoute.jsx';
 import AdminRoute from './routes/AdminRoute.jsx';
+import { isNativeMobile } from './mobile/utils/platform.js';
+
+const NativeAppRoutes = lazy(() => import('./mobile/NativeAppRoutes.jsx'));
 
 // Public pages
 const LandingPage = lazy(() => import('./pages/landing/LandingPage.jsx'));
@@ -68,11 +71,16 @@ const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'));
 const AdminRewardRules = lazy(() => import('./pages/admin/AdminRewardRules.jsx'));
 
 export default function App() {
+  const nativeMobile = isNativeMobile();
+
   return (
     <AuthProvider>
       <AuthModalProvider>
         <Suspense fallback={<LoadingScreen />}>
-          <Routes>
+          {nativeMobile ? (
+            <NativeAppRoutes />
+          ) : (
+            <Routes>
             {/* Public */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/u/:username" element={<PublicProfilePage />} />
@@ -159,6 +167,7 @@ export default function App() {
             {/* Catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          )}
         </Suspense>
       </AuthModalProvider>
     </AuthProvider>

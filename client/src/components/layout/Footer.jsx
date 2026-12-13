@@ -43,6 +43,15 @@ export default function Footer() {
               <li><a href="#how-it-works" className="hover:text-[#FFA116] transition-colors">Coding &amp; Career Growth</a></li>
               <li><a href="#gamification" className="hover:text-[#FFA116] transition-colors">Streaks &amp; Milestones</a></li>
               <li><a href="#store" className="hover:text-[#FFA116] transition-colors">ACE Coin Store</a></li>
+              <li>
+                <a
+                  href="/downloads/ACE-Android.apk"
+                  download="ACE-Android.apk"
+                  className="hover:text-[#FFA116] transition-colors font-semibold text-[#D8B692]"
+                >
+                  Download Android APK
+                </a>
+              </li>
             </ul>
           </div>
 

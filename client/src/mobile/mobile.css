@@ -1,0 +1,146 @@
+/* Scoped exclusively to Capacitor native mobile runtime (.ace-mobile-shell / .ace-mobile-app).
+ * Imported ONLY by NativeAppRoutes.jsx so website styles and desktop layouts remain 100% untouched. */
+
+.ace-mobile-app {
+  background-color: #FFFDF8;
+  color: #1B1B1B;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+.ace-mobile-app button,
+.ace-mobile-app a {
+  touch-action: manipulation;
+}
+
+.ace-mobile-shell input,
+.ace-mobile-shell select,
+.ace-mobile-shell textarea,
+.ace-mobile-app input,
+.ace-mobile-app select,
+.ace-mobile-app textarea {
+  font-size: 16px;
+}
+
+/* Mobile-native page entrance animation (GPU-lightweight) */
+@keyframes aceMobilePageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ace-mobile-page-enter {
+  animation: aceMobilePageEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Normalize shared dashboard & admin pages inside mobile shell */
+.ace-mobile-shell .page-container {
+  padding: 0;
+  max-width: 100%;
+}
+
+.ace-mobile-shell .page-header {
+  margin-bottom: 1rem;
+  gap: 0.75rem;
+}
+
+.ace-mobile-shell h1.font-serif,
+.ace-mobile-shell .section-title {
+  font-size: 1.45rem;
+  line-height: 1.22;
+}
+
+.ace-mobile-shell .card,
+.ace-mobile-shell .card-hover,
+.ace-mobile-shell .card-glass {
+  padding: 1rem;
+  border-radius: 1.25rem;
+  border-color: #EAE2D6;
+  background-color: #FFFFFF;
+}
+
+.ace-mobile-shell .card-obsidian {
+  padding: 1rem;
+  border-radius: 1.25rem;
+}
+
+/* Native pill actions & accessible 44px+ touch targets */
+.ace-mobile-shell .btn-primary,
+.ace-mobile-shell .btn-secondary,
+.ace-mobile-shell .btn-dark,
+.ace-mobile-shell .btn-green,
+.ace-mobile-shell .btn-danger {
+  min-height: 44px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+}
+
+.ace-mobile-shell .btn-primary {
+  background-color: #FF6B00;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(255, 107, 0, 0.25);
+}
+
+.ace-mobile-shell .btn-sm {
+  min-height: 38px;
+  border-radius: 9999px !important;
+}
+
+.ace-mobile-shell .input-field,
+.ace-mobile-shell .select-field {
+  min-height: 46px;
+  border-radius: 0.875rem;
+  border-color: #DFD6C9;
+}
+
+/* Prevent wide min-width filter bars from breaking 320px-390px viewports */
+@media (max-width: 640px) {
+  .ace-mobile-shell [class*="min-w-[180px]"],
+  .ace-mobile-shell [class*="min-w-[200px]"],
+  .ace-mobile-shell [class*="min-w-[220px]"] {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  .ace-mobile-shell .max-w-7xl,
+  .ace-mobile-shell .max-w-6xl {
+    max-width: 100%;
+  }
+}
+
+/* Smooth horizontal card scrolling for dense tables & activity heatmaps (no body overflow) */
+.ace-mobile-shell table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+}
+
+.ace-mobile-shell div:has(> div[class*="min-w-[500px]"]),
+.ace-mobile-shell div:has(> div[class*="min-w-[600px]"]) {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Adapt desktop Modal.jsx overlays into native bottom-anchored sheets */
+.ace-mobile-shell .fixed.inset-0.z-50:has(> .bg-\[\#14100D\]\/65) {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.ace-mobile-shell .fixed.inset-0.z-50:has(> .bg-\[\#14100D\]\/65) > div.relative.w-full {
+  margin: 0;
+  max-width: 100%;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding: 1.15rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+  max-height: 88dvh;
+}
