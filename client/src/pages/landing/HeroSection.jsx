@@ -97,11 +97,10 @@ export default function HeroSection({ track = 'college', onSelectTrack = null })
                     key={item.id}
                     type="button"
                     onClick={() => onSelectTrack(item.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
-                      active
-                        ? 'bg-[#D8B692] text-[#14100D] shadow-sm'
-                        : 'text-[#C8C0B6] hover:text-white'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${active
+                      ? 'bg-[#D8B692] text-[#14100D] shadow-sm'
+                      : 'text-[#C8C0B6] hover:text-white'
+                      }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{item.label}</span>
@@ -152,24 +151,24 @@ export default function HeroSection({ track = 'college', onSelectTrack = null })
               : 'One unified platform to manage your academic achievements, track coding progress, build your portfolio and take control of your career journey.'}
           </motion.p>
 
-          {/* Reference Button Styling: Warm Architectural Taupe Fill + 1px Bordered Button */}
+          {/* Reference Button Styling: Warm Architectural Taupe Fill + 1px Bordered Button + Slim Android Phone APK Button */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.96, ease: HERO_EASE }}
-            className="flex flex-wrap items-center gap-4 pt-2"
+            className="flex flex-wrap items-center gap-2.5 min-[375px]:gap-3.5 sm:gap-4 pt-2"
           >
             <a
               href="#discover"
               onClick={handleExploreClick}
-              className="inline-flex items-center justify-center min-w-[154px] px-7 py-3 rounded-[6px] bg-[#9F8566] hover:bg-[#B19676] text-[#FBF9F5] text-xs sm:text-[13px] font-semibold tracking-wide shadow-[0_10px_28px_rgba(0,0,0,0.34)] hover:-translate-y-0.5 transition-all duration-300"
+              className="inline-flex items-center justify-center min-w-[108px] min-[375px]:min-w-[128px] sm:min-w-[154px] px-3.5 min-[375px]:px-5 sm:px-7 py-3 rounded-[6px] bg-[#9F8566] hover:bg-[#B19676] text-[#FBF9F5] text-xs sm:text-[13px] font-semibold tracking-wide shadow-[0_10px_28px_rgba(0,0,0,0.34)] hover:-translate-y-0.5 transition-all duration-300"
             >
               Explore ACE
             </a>
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center justify-center min-w-[154px] px-7 py-3 rounded-[6px] border border-[#D5CEC4]/75 hover:border-white bg-transparent hover:bg-white/[0.08] text-[#F7F4EE] text-xs sm:text-[13px] font-semibold tracking-wide hover:-translate-y-0.5 transition-all duration-300"
+                className="inline-flex items-center justify-center min-w-[108px] min-[375px]:min-w-[128px] sm:min-w-[154px] px-3.5 min-[375px]:px-5 sm:px-7 py-3 rounded-[6px] border border-[#D5CEC4]/75 hover:border-white bg-transparent hover:bg-white/[0.08] text-[#F7F4EE] text-xs sm:text-[13px] font-semibold tracking-wide hover:-translate-y-0.5 transition-all duration-300"
               >
                 Get Started
               </Link>
@@ -177,27 +176,47 @@ export default function HeroSection({ track = 'college', onSelectTrack = null })
               <button
                 type="button"
                 onClick={() => openRegister()}
-                className="inline-flex items-center justify-center min-w-[154px] px-7 py-3 rounded-[6px] border border-[#D5CEC4]/75 hover:border-white bg-transparent hover:bg-white/[0.08] text-[#F7F4EE] text-xs sm:text-[13px] font-semibold tracking-wide hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                className="inline-flex items-center justify-center min-w-[108px] min-[375px]:min-w-[128px] sm:min-w-[154px] px-3.5 min-[375px]:px-5 sm:px-7 py-3 rounded-[6px] border border-[#D5CEC4]/75 hover:border-white bg-transparent hover:bg-white/[0.08] text-[#F7F4EE] text-xs sm:text-[13px] font-semibold tracking-wide hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
               >
                 Get Started
               </button>
             )}
-          </motion.div>
 
-          {/* Direct Public Android App APK Download Pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 1.05, ease: HERO_EASE }}
-            className="flex flex-wrap items-center gap-3 pt-1"
-          >
+            {/* Slim Android Smartphone Icon-Only APK Download Button */}
             <a
               href="/downloads/ACE-Android.apk"
               download="ACE-Android.apk"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[6px] bg-white/[0.08] hover:bg-[#FF6B00] border border-[#D5CEC4]/30 hover:border-[#FF6B00] text-[#F7F4EE] text-xs font-semibold transition-all duration-300"
+              aria-label="Download ACE Android APK"
+              title="Download ACE Android APK"
+              className="group relative inline-flex items-center justify-center w-[30px] sm:w-[32px] h-[52px] sm:h-[56px] p-[2.5px] rounded-[8px] bg-gradient-to-b from-[#3E352C] via-[#221C17] to-[#16120F] border border-[#D7B58B]/55 hover:border-[#57C76F] shadow-[0_10px_22px_rgba(0,0,0,0.42)] hover:shadow-[0_12px_26px_rgba(87,199,111,0.25)] hover:-translate-y-0.5 transition-all duration-300 shrink-0"
             >
-              <Download className="w-3.5 h-3.5 text-[#FFA116]" />
-              <span>Download Android APK</span>
+              {/* Android hardware side buttons (volume + power) */}
+              <span
+                aria-hidden="true"
+                className="absolute -right-[2px] top-[12px] w-[1.5px] h-2.5 rounded-r bg-[#8C7761]/80 group-hover:bg-[#57C76F]/80 transition-colors"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -right-[2px] top-[24px] w-[1.5px] h-1.5 rounded-r bg-[#8C7761]/80 group-hover:bg-[#57C76F]/80 transition-colors"
+              />
+
+              {/* Slim Android smartphone display */}
+              <span className="w-full h-full rounded-[6px] bg-[#14110E] group-hover:bg-[#161D17] border border-white/10 flex flex-col items-center justify-between py-1 px-0.5 transition-colors duration-300">
+                {/* Punch-hole front camera */}
+                <span
+                  aria-hidden="true"
+                  className="w-1 h-1 rounded-full bg-[#3B332B] ring-1 ring-white/15"
+                />
+
+                {/* Download icon only */}
+                <Download className="w-3.5 h-3.5 text-[#FFA116] group-hover:text-[#57C76F] group-hover:translate-y-0.5 transition-all duration-300" />
+
+                {/* Android bottom navigation gesture pill */}
+                <span
+                  aria-hidden="true"
+                  className="w-2.5 h-[1.5px] rounded-full bg-white/30 group-hover:bg-[#57C76F]/70 transition-colors"
+                />
+              </span>
             </a>
           </motion.div>
         </div>
