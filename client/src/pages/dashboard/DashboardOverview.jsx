@@ -17,6 +17,7 @@ import {
   getSchoolCurriculum,
 } from '../../services/schoolService';
 import { SCHOOL_GRADES } from '../../data/indianInstitutions';
+import { normalizeClassNumber } from '../../data/schoolQuestionBank';
 import { buildActivityHeatmap } from '../../utils/heatmap';
 import Modal from '../../components/common/Modal';
 import HexBadgeShowcaseCard from '../../components/common/HexBadgeShowcase';
@@ -169,7 +170,7 @@ export default function DashboardOverview() {
         if (fetchedProfile) {
           setMarksForm({
             academicMarks: fetchedProfile.academicMarks || '',
-            grade: fetchedProfile.grade || '',
+            grade: String(normalizeClassNumber(fetchedProfile.grade || '3')),
             board: fetchedProfile.board || 'CBSE',
           });
         }
@@ -548,7 +549,7 @@ export default function DashboardOverview() {
       setSchoolSubmitting(true);
       await updateProfile({
         academicMarks: marksForm.academicMarks.trim(),
-        grade: marksForm.grade.trim() || profile?.grade,
+        grade: String(normalizeClassNumber(marksForm.grade || profile?.grade || '3')),
         board: marksForm.board.trim() || profile?.board,
       });
       await recordActivity('update_marks');
@@ -613,7 +614,7 @@ export default function DashboardOverview() {
     ? String(profile.grade).toLowerCase().includes('class')
       ? profile.grade
       : `Class ${profile.grade}`
-    : 'Class 5';
+    : 'Class 3';
   const schoolBoardDisplay = profile?.board || 'CBSE';
   const displayCollege = profile?.college || user?.college || (isSchoolStudent ? 'School Track' : 'Collegiate Track');
   const displayBranch = profile?.branch || user?.branch || (isSchoolStudent ? schoolBoardDisplay : 'Engineering');
@@ -1857,12 +1858,12 @@ export default function DashboardOverview() {
             <div>
               <label className="label">Class / Grade</label>
               <select
-                value={marksForm.grade || profile?.grade || 'Class 5'}
+                value={String(normalizeClassNumber(marksForm.grade || profile?.grade || '3'))}
                 onChange={(e) => setMarksForm({ ...marksForm, grade: e.target.value })}
                 className="select-field"
               >
                 {SCHOOL_GRADES.map((g) => (
-                  <option key={g} value={`Class ${g}`}>
+                  <option key={g} value={g}>
                     Class {g}
                   </option>
                 ))}

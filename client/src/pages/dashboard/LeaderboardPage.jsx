@@ -25,9 +25,9 @@ export default function LeaderboardPage() {
     .includes('school');
 
   const parsedUserClass = (() => {
-    const raw = user?.profile?.grade || user?.grade || '5';
+    const raw = user?.profile?.grade || user?.grade || '3';
     const num = parseInt(String(raw).replace(/[^0-9]/g, ''), 10);
-    return Number.isNaN(num) || num < 3 ? 5 : num > 10 ? 10 : num;
+    return Number.isNaN(num) || num < 3 ? 3 : num > 10 ? 10 : num;
   })();
 
   const [rankingType, setRankingType] = useState('xp');

@@ -8,6 +8,7 @@ const User = require('../models/User');
 const { recordActivity, getTodayStr } = require('../utils/streakEngine');
 const { grantSchoolReward } = require('../utils/schoolRewards');
 const { seedSchoolCurriculum } = require('../utils/seedSchoolCurriculum');
+const { parseClassNumber } = require('../utils/schoolClass');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 
 const DAILY_TASK_DEFINITIONS = [
@@ -66,13 +67,6 @@ const DAILY_TASK_DEFINITIONS = [
     metric: 'problemsSolved',
   },
 ];
-
-function parseClassNumber(rawGrade) {
-  const num = parseInt(String(rawGrade || '5').replace(/[^0-9]/g, ''), 10);
-  if (Number.isNaN(num) || num < 3) return 3;
-  if (num > 10) return 10;
-  return num;
-}
 
 function resolveAuthorizedClass(req, profile, explicitClassParam) {
   const studentClass = parseClassNumber(profile?.grade);
@@ -242,7 +236,7 @@ exports.getSchoolWorkspace = async (req, res, next) => {
       bestBubbleScore: doc.bestBubbleScore || 0,
       dailyTasks: formatDailyTasksResponse(doc),
       newlyAwarded,
-      grade: profile?.grade || 'Class 5',
+      grade: profile?.grade || 'Class 3',
       classNumber: parseClassNumber(profile?.grade),
       board: profile?.board || 'CBSE',
       balances: {
@@ -960,11 +954,13 @@ exports.adminGetQuestions = async (req, res, next) => {
 
 exports.adminCreateQuestion = async (req, res, next) => {
   try {
+    const classNum = parseClassNumber(req.body.classNumber || 3);
     const payload = {
       ...req.body,
+      classNumber: classNum,
       questionCode:
         req.body.questionCode ||
-        `CUSTOM-C${req.body.classNumber || 5}-${Date.now()}`,
+        `CUSTOM-C${classNum}-${Date.now()}`,
       status: req.body.status || 'published',
     };
     const created = await SchoolQuestion.create(payload);

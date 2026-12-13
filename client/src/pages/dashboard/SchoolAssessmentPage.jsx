@@ -24,11 +24,14 @@ import {
   submitSchoolAssessment,
 } from '../../services/schoolService';
 import { useAuth } from '../../context/AuthContext';
+import { normalizeClassNumber } from '../../data/schoolQuestionBank';
 
 export default function SchoolAssessmentPage() {
-  const { loadUser } = useAuth();
+  const { user, loadUser } = useAuth();
 
-  const [classNumber, setClassNumber] = useState(5);
+  const [classNumber, setClassNumber] = useState(() =>
+    normalizeClassNumber(user?.profile?.grade || user?.grade || '3')
+  );
   const [coreAssessments, setCoreAssessments] = useState([]);
   const [subjectAssessments, setSubjectAssessments] = useState([]);
   const [history, setHistory] = useState([]);

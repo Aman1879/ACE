@@ -46,7 +46,7 @@ export default function VirtualIdCard({ user, profile }) {
     ? String(profile.grade).toLowerCase().includes('class')
       ? profile.grade
       : `Class ${profile.grade}`
-    : 'Class 6-10';
+    : 'Class 3-10';
   const displayCourse = isSchoolStudent
     ? `${formattedGrade} · ${profile?.board || 'CBSE'}`
     : `${profile?.degree || 'B.Tech'}${profile?.branch ? ` · ${profile.branch}` : ''}`;

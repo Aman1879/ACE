@@ -89,7 +89,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
       toast.error(err.response?.data?.message || 'Could not create list');
     }
   };
-  const schoolGrade = user?.profile?.grade || user?.grade || 'Class 5';
+  const schoolGrade = user?.profile?.grade || user?.grade || 'Class 3';
   const schoolBoard = user?.profile?.board || user?.board || 'CBSE';
   const formattedGrade = String(schoolGrade).toLowerCase().includes('class')
     ? schoolGrade

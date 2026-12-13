@@ -84,7 +84,9 @@ export default function SchoolPracticePage() {
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [bestIds, setBestIds] = useState([]);
 
-  const [classNumber, setClassNumber] = useState(5);
+  const [classNumber, setClassNumber] = useState(() =>
+    normalizeClassNumber(user?.profile?.grade || user?.grade || '3')
+  );
   const [viewMode, setViewMode] = useState(() => searchParams.get('mode') || 'problems'); // 'problems' | 'curriculum' | 'games' | 'progress'
   const [selectedSubjectKey, setSelectedSubjectKey] = useState(
     () => searchParams.get('subject') || 'all'
@@ -185,6 +187,12 @@ export default function SchoolPracticePage() {
 
   const classBand = useMemo(() => getClassBand(classNumber), [classNumber]);
 
+  useEffect(() => {
+    if (!isAdmin && (user?.profile?.grade || user?.grade)) {
+      setClassNumber(normalizeClassNumber(user?.profile?.grade || user?.grade));
+    }
+  }, [isAdmin, user?.profile?.grade, user?.grade]);
+
   const loadHeaderAndClass = useCallback(async () => {
     try {
       const wsRes = await getSchoolWorkspace();
@@ -251,8 +259,20 @@ export default function SchoolPracticePage() {
     loadCurriculumAndAnalytics();
   }, [loadCurriculumAndAnalytics]);
 
-  // Reset games cleanly whenever classNumber changes
+  // Keep non-Class-6+ students out of Code Detective if opened via query param
   useEffect(() => {
+    if (classNumber < 6 && activeGame === 'computer_code') {
+      setActiveGame('bubble_rush');
+    }
+  }, [classNumber, activeGame]);
+
+  // Reset games cleanly whenever classBand or matchMode changes
+  useEffect(() => {
+    const hindiData = getHindiGameData(classBand);
+    setHindiRounds(hindiData.wordBuilder);
+    setHindiIdx(0);
+    setHindiPicked([]);
+    setHindiStatus(null);
     setBubbleRound(generateBubbleRound(classBand));
     setBubblePickedIds([]);
     setBubbleTimeLeft(12);
@@ -266,7 +286,7 @@ export default function SchoolPracticePage() {
     if (matchMode === 'fraction') setMatchData(generateFractionMatchRound(classBand));
     else if (matchMode === 'science') setMatchData(getScienceMatchRound(classBand));
     else {
-      const pairs = getHindiGameData().antonymPairs;
+      const pairs = hindiData.antonymPairs;
       setMatchData({
         pairs,
         rightShuffled: [...pairs].sort(() => Math.random() - 0.5).map((p) => ({ id: p.id, label: p.right })),

@@ -340,7 +340,7 @@ export function SchoolDailyTasksBoard({
  */
 export function SchoolLearningHubBanner({
   studentName = 'Champ',
-  gradeDisplay = 'Class 5',
+  gradeDisplay = 'Class 3',
   subjects = [],
   problemsSolvedToday = 0,
 }) {

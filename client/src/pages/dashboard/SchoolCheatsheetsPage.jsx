@@ -12,9 +12,14 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getSchoolCheatsheets } from '../../services/schoolService';
+import { normalizeClassNumber } from '../../data/schoolQuestionBank';
+import { useAuth } from '../../context/AuthContext';
 
 export default function SchoolCheatsheetsPage() {
-  const [classNumber, setClassNumber] = useState(5);
+  const { user } = useAuth();
+  const [classNumber, setClassNumber] = useState(() =>
+    normalizeClassNumber(user?.profile?.grade || user?.grade || '3')
+  );
   const [isLocked, setIsLocked] = useState(true);
   const [subscription, setSubscription] = useState({ plan: 'free', isPremium: false });
   const [previewTitles, setPreviewTitles] = useState([]);

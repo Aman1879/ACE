@@ -1,31 +1,25 @@
 export function normalizeClassNumber(gradeRaw) {
-  const num = parseInt(String(gradeRaw || '5').replace(/[^0-9]/g, ''), 10);
-  if (Number.isNaN(num) || num < 1) return 5;
-  if (num > 12) return 12;
+  const num = parseInt(String(gradeRaw || '3').replace(/[^0-9]/g, ''), 10);
+  if (Number.isNaN(num) || num < 3) return 3;
+  if (num > 10) return 10;
   return num;
 }
 
 export function getClassBand(gradeRaw) {
   const num = normalizeClassNumber(gradeRaw);
-  if (num <= 2) return '1-2';
   if (num <= 5) return '3-5';
   if (num <= 8) return '6-8';
-  if (num <= 10) return '9-10';
-  return '11-12';
+  return '9-10';
 }
 
 export function getClassBandLabel(band) {
   switch (band) {
-    case '1-2':
-      return 'Class 1–2 (Early Junior)';
     case '3-5':
       return 'Class 3–5 (Primary Scholar)';
     case '6-8':
       return 'Class 6–8 (Middle School)';
     case '9-10':
       return 'Class 9–10 (Board Prep)';
-    case '11-12':
-      return 'Class 11–12 (Senior Secondary)';
     default:
       return 'Class 3–5 (Primary Scholar)';
   }
@@ -63,9 +57,7 @@ function buildNumericOptions(correct) {
  */
 export function generateMathProblem(classBand, topic = 'mix') {
   const modePool =
-    classBand === '1-2'
-      ? ['addition', 'subtraction', 'word']
-      : classBand === '3-5'
+    classBand === '3-5'
       ? ['addition', 'subtraction', 'multiplication', 'bodmas', 'word']
       : classBand === '6-8'
       ? ['bodmas', 'multiplication', 'algebra', 'percentage', 'word']
@@ -82,24 +74,24 @@ export function generateMathProblem(classBand, topic = 'mix') {
   let label = 'Maths';
 
   if (chosenTopic === 'addition') {
-    const max = classBand === '1-2' ? 25 : classBand === '3-5' ? 350 : 950;
-    const a = randInt(classBand === '1-2' ? 4 : 25, max);
-    const b = randInt(classBand === '1-2' ? 3 : 18, max);
+    const max = classBand === '3-5' ? 350 : 950;
+    const a = randInt(25, max);
+    const b = randInt(18, max);
     answer = a + b;
     question = `${a} + ${b} = ?`;
     explanation = `Adding ${a} and ${b} equals ${answer}.`;
     label = 'Addition';
   } else if (chosenTopic === 'subtraction') {
-    const max = classBand === '1-2' ? 35 : classBand === '3-5' ? 420 : 990;
-    const a = randInt(classBand === '1-2' ? 12 : 80, max);
+    const max = classBand === '3-5' ? 420 : 990;
+    const a = randInt(80, max);
     const b = randInt(4, a - 2);
     answer = a - b;
     question = `${a} - ${b} = ?`;
     explanation = `Subtracting ${b} from ${a} leaves ${answer}.`;
     label = 'Subtraction';
   } else if (chosenTopic === 'multiplication') {
-    const maxA = classBand === '1-2' ? 6 : classBand === '3-5' ? 16 : 25;
-    const maxB = classBand === '1-2' ? 5 : classBand === '3-5' ? 12 : 18;
+    const maxA = classBand === '3-5' ? 16 : 25;
+    const maxB = classBand === '3-5' ? 12 : 18;
     const a = randInt(2, maxA);
     const b = randInt(2, maxB);
     answer = a * b;
@@ -155,13 +147,7 @@ export function generateMathProblem(classBand, topic = 'mix') {
     label = 'Algebra';
   } else {
     // Word problems
-    if (classBand === '1-2') {
-      const a = randInt(5, 18);
-      const b = randInt(3, 12);
-      answer = a + b;
-      question = `Riya has ${a} pencils and gets ${b} more pencils. How many pencils does she have now?`;
-      explanation = `${a} + ${b} = ${answer} pencils.`;
-    } else if (classBand === '3-5') {
+    if (classBand === '3-5') {
       const boxes = randInt(4, 12);
       const perBox = randInt(6, 15);
       const extra = randInt(3, 10);
@@ -201,8 +187,8 @@ export function generateBubbleRound(classBand) {
     attempts += 1;
     const bubbles = ops.map((op, idx) => {
       if (op === 'multiplication') {
-        const maxA = classBand === '1-2' ? 6 : classBand === '3-5' ? 12 : 18;
-        const maxB = classBand === '1-2' ? 5 : classBand === '3-5' ? 9 : 14;
+        const maxA = classBand === '3-5' ? 12 : 18;
+        const maxB = classBand === '3-5' ? 9 : 14;
         const a = randInt(2, maxA);
         const b = randInt(2, maxB);
         return {
@@ -213,8 +199,8 @@ export function generateBubbleRound(classBand) {
         };
       }
       if (op === 'subtraction') {
-        const minTop = classBand === '1-2' ? 12 : 25;
-        const maxTop = classBand === '1-2' ? 35 : classBand === '3-5' ? 95 : 180;
+        const minTop = 25;
+        const maxTop = classBand === '3-5' ? 95 : 180;
         const a = randInt(minTop, maxTop);
         const b = randInt(5, a - 3);
         return {
@@ -224,8 +210,8 @@ export function generateBubbleRound(classBand) {
           value: a - b,
         };
       }
-      const minAdd = classBand === '1-2' ? 3 : 10;
-      const maxAdd = classBand === '1-2' ? 20 : classBand === '3-5' ? 65 : 120;
+      const minAdd = 10;
+      const maxAdd = classBand === '3-5' ? 65 : 120;
       const a = randInt(minAdd, maxAdd);
       const b = randInt(minAdd, maxAdd);
       return {
@@ -259,12 +245,6 @@ export function generateBubbleRound(classBand) {
 
 // ─── Class-Matched Science (GS), English & GK Question Banks ────────────────
 const SCIENCE_BANK = {
-  '1-2': [
-    { q: 'Which organ helps us breathe air?', options: ['Lungs', 'Stomach', 'Skin', 'Knee'], answer: 'Lungs', exp: 'Lungs help us breathe in oxygen and breathe out carbon dioxide.' },
-    { q: 'Which part of a plant grows under the soil?', options: ['Leaf', 'Root', 'Flower', 'Fruit'], answer: 'Root', exp: 'Roots grow beneath the soil and absorb water and nutrients.' },
-    { q: 'What is the main source of light and heat for Earth?', options: ['Moon', 'Sun', 'Stars', 'Clouds'], answer: 'Sun', exp: 'The Sun gives Earth light and warmth during the day.' },
-    { q: 'Water turns into ice when it becomes very ___.', options: ['Hot', 'Cold', 'Sweet', 'Dry'], answer: 'Cold', exp: 'Freezing water below 0°C turns liquid water into solid ice.' },
-  ],
   '3-5': [
     { q: 'What gas do green plants take in to make food during photosynthesis?', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], answer: 'Carbon dioxide', exp: 'Plants use sunlight, water, and carbon dioxide to prepare food.' },
     { q: 'Which planet in our solar system is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Saturn'], answer: 'Mars', exp: 'Mars looks reddish because its soil contains iron oxide (rust).' },
@@ -285,19 +265,9 @@ const SCIENCE_BANK = {
     { q: 'What is the pH value of pure neutral water at 25°C?', options: ['0', '5', '7', '14'], answer: '7', exp: '7 is neutral; below 7 is acidic and above 7 is basic.' },
     { q: 'DNA stands for ___.', options: ['Deoxyribonucleic Acid', 'Dual Nuclear Acid', 'Dioxide Nitric Acid', 'Dynamic Nerve Acid'], answer: 'Deoxyribonucleic Acid', exp: 'DNA carries genetic instructions in living organisms.' },
   ],
-  '11-12': [
-    { q: 'Which law states that every action has an equal and opposite reaction?', options: ['Newton’s 1st Law', 'Newton’s 2nd Law', 'Newton’s 3rd Law', 'Kepler’s Law'], answer: 'Newton’s 3rd Law', exp: 'Forces always occur in equal and opposite pairs on interacting bodies.' },
-    { q: 'What is the hybridization of carbon in methane (CH₄)?', options: ['sp', 'sp²', 'sp³', 'dsp²'], answer: 'sp³', exp: 'Four single C–H bonds give methane a tetrahedral sp³ geometry.' },
-    { q: 'SI unit of Electric Capacitance is ___.', options: ['Henry', 'Farad', 'Weber', 'Tesla'], answer: 'Farad', exp: 'Capacitance C = Q/V is measured in Farads (F).' },
-  ],
 };
 
 const ENGLISH_BANK = {
-  '1-2': [
-    { q: 'Choose the correct Past Tense of "play":', options: ['plays', 'played', 'playing', 'play'], answer: 'played', exp: 'Regular verbs add "-ed" for simple past tense: played.' },
-    { q: 'Complete: "She ___ an apple every morning."', options: ['eat', 'eats', 'ate', 'eating'], answer: 'eats', exp: 'Simple present tense with "She" uses singular verb "eats".' },
-    { q: 'Which sentence is written correctly?', options: ['i like my school.', 'I like my school.', 'i Like my School', 'Like I school my.'], answer: 'I like my school.', exp: 'A sentence starts with a capital letter and ends with a full stop.' },
-  ],
   '3-5': [
     { q: 'Complete in Past Tense: "Yesterday, Aarav ___ his homework early."', options: ['finish', 'finishes', 'finished', 'finishing'], answer: 'finished', exp: '"Yesterday" signals Past Tense, so we use "finished".' },
     { q: 'Complete in Present Continuous Tense: "The children ___ in the park right now."', options: ['is playing', 'are playing', 'was playing', 'played'], answer: 'are playing', exp: 'Plural subject "children" takes "are playing" in present continuous.' },
@@ -317,18 +287,9 @@ const ENGLISH_BANK = {
     { q: 'Select the grammatically CORRECT sentence:', options: ['If I was you, I would study.', 'If I were you, I would study.', 'If I am you, I would study.', 'If I were you, I will study.'], answer: 'If I were you, I would study.', exp: 'Second conditional wishes/hypotheticals use subjunctive "were" with "would".' },
     { q: 'Complete: "No sooner had the bell rung ___ the students stood up."', options: ['when', 'than', 'then', 'that'], answer: 'than', exp: '"No sooner ... than" is the standard correlative pair.' },
   ],
-  '11-12': [
-    { q: 'Identify the error-free sentence:', options: ['Each of the essays have strong arguments.', 'Each of the essays has a strong argument.', 'Each of the essays are persuasive.', 'Each essay have been reviewed.'], answer: 'Each of the essays has a strong argument.', exp: 'Distributive "Each" always takes a singular verb ("has").' },
-    { q: 'Meaning of the idiom "Burn the midnight oil":', options: ['Waste fuel', 'Work or study late into the night', 'Sleep early', 'Start an argument'], answer: 'Work or study late into the night', exp: 'It refers to staying up late working or studying hard.' },
-  ],
 };
 
 const GK_BANK = {
-  '1-2': [
-    { q: 'What is the National Bird of India?', options: ['Sparrow', 'Peacock', 'Parrot', 'Eagle'], answer: 'Peacock', exp: 'The Indian Peacock is India’s national bird.' },
-    { q: 'How many days are there in one week?', options: ['5', '6', '7', '10'], answer: '7', exp: 'A week has 7 days from Monday to Sunday.' },
-    { q: 'What is the capital city of India?', options: ['Mumbai', 'New Delhi', 'Kolkata', 'Chennai'], answer: 'New Delhi', exp: 'New Delhi is the capital of India.' },
-  ],
   '3-5': [
     { q: 'Who is known as the "Missile Man of India"?', options: ['C.V. Raman', 'Dr. A.P.J. Abdul Kalam', 'Vikram Sarabhai', 'Homi Bhabha'], answer: 'Dr. A.P.J. Abdul Kalam', exp: 'Former President Dr. A.P.J. Abdul Kalam led India’s missile & space initiatives.' },
     { q: 'Which is the largest continent in the world?', options: ['Africa', 'Europe', 'Asia', 'Australia'], answer: 'Asia', exp: 'Asia is the largest continent by both land area and population.' },
@@ -344,10 +305,6 @@ const GK_BANK = {
   '9-10': [
     { q: 'Which Article of the Indian Constitution abolishes Untouchability?', options: ['Article 14', 'Article 17', 'Article 21', 'Article 32'], answer: 'Article 17', exp: 'Article 17 guarantees the abolition of untouchability.' },
     { q: 'Who was the first Indian citizen to win a Nobel Prize?', options: ['C.V. Raman', 'Rabindranath Tagore', 'Amartya Sen', 'Mother Teresa'], answer: 'Rabindranath Tagore', exp: 'He won the Nobel Prize in Literature in 1913 for Gitanjali.' },
-  ],
-  '11-12': [
-    { q: 'Which body conducts monetary policy and sets the Repo Rate in India?', options: ['SEBI', 'NITI Aayog', 'Reserve Bank of India (RBI)', 'Finance Commission'], answer: 'Reserve Bank of India (RBI)', exp: 'RBI’s Monetary Policy Committee sets benchmark policy rates.' },
-    { q: 'What is the full form of GDP?', options: ['Gross Domestic Product', 'General Data Protocol', 'Global Development Plan', 'Gross Debt Percent'], answer: 'Gross Domestic Product', exp: 'GDP measures the total market value of final goods and services produced.' },
   ],
 };
 
@@ -371,32 +328,6 @@ export function getSubjectQuestions(subject, classBand) {
 
 // ─── English Interactive Brain Games Data (By Class Level) ───────────────────
 const ENGLISH_ARENA_BANK = {
-  '1-2': [
-    {
-      type: 'scramble',
-      prompt: 'Arrange the words to make a sentence:',
-      tenseHint: 'Simple Present',
-      words: ['sun', 'The', 'bright.', 'is'],
-      correctSentence: 'The sun is bright.',
-    },
-    {
-      type: 'complete',
-      prompt: 'Complete the sentence with the right verb:',
-      tenseHint: 'Present Tense',
-      sentence: 'My cat ___ warm milk every morning.',
-      options: ['drink', 'drinks', 'drank'],
-      answer: 'drinks',
-    },
-    {
-      type: 'correct_check',
-      prompt: 'Is this sentence grammatically CORRECT or INCORRECT?',
-      tenseHint: 'Grammar Check',
-      statement: 'She are going to the market.',
-      options: ['Correct', 'Incorrect'],
-      answer: 'Incorrect',
-      reason: 'With "She", we use "is", not "are".',
-    },
-  ],
   '3-5': [
     {
       type: 'scramble',
@@ -499,32 +430,6 @@ const ENGLISH_ARENA_BANK = {
       reason: 'Proper subject, verb tense, and modifier clarity.',
     },
   ],
-  '11-12': [
-    {
-      type: 'scramble',
-      prompt: 'Construct a clear academic sentence:',
-      tenseHint: 'Complex Clause',
-      words: ['evidence', 'Although', 'supported', 'it.', 'complex,', 'the', 'was', 'data'],
-      correctSentence: 'Although complex, the evidence supported the data',
-    },
-    {
-      type: 'complete',
-      prompt: 'Choose the right tense:',
-      tenseHint: 'Future Perfect',
-      sentence: 'By next March, our team ___ finished building the prototype.',
-      options: ['will have', 'will has', 'would', 'had'],
-      answer: 'will have',
-    },
-    {
-      type: 'correct_check',
-      prompt: 'Is this sentence CORRECT or INCORRECT?',
-      tenseHint: 'Subjunctive Mood',
-      statement: 'Neither the mentor nor the students was late today.',
-      options: ['Correct', 'Incorrect'],
-      answer: 'Incorrect',
-      reason: 'With "Neither...nor", verb agrees with the nearer noun ("students" -> "were").',
-    },
-  ],
 };
 
 export function getEnglishArenaChallenges(classBand) {
@@ -546,7 +451,7 @@ export function generateFractionMatchRound(classBand) {
     { id: 'f3', left: '4/10', right: '2/5 (0.4)' },
     { id: 'f4', left: '7/20', right: '35% (0.35)' },
   ];
-  const chosen = ['1-2', '3-5'].includes(classBand) ? easyPairs : advPairs;
+  const chosen = classBand === '3-5' ? easyPairs : advPairs;
   return {
     pairs: chosen,
     rightShuffled: shuffleArray(chosen.map((p) => ({ id: p.id, label: p.right }))),
@@ -554,27 +459,44 @@ export function generateFractionMatchRound(classBand) {
 }
 
 // ─── Hindi Games (शब्द बनाओ व विलोम जोड़ी) ─────────────────────────────────
-export function getHindiGameData() {
+export function getHindiGameData(classBand = '3-5') {
+  const isPrimary = classBand === '3-5';
   return {
-    wordBuilder: shuffleArray([
-      { syllables: ['कि', 'ता', 'ब'], correct: 'किताब', meaning: 'Book' },
-      { syllables: ['वि', 'द्या', 'ल', 'य'], correct: 'विद्यालय', meaning: 'School' },
-      { syllables: ['स', 'मा', 'चा', 'र'], correct: 'समाचार', meaning: 'News' },
-      { syllables: ['प', 'र्या', 'व', 'र', 'ण'], correct: 'पर्यावरण', meaning: 'Environment' },
-    ]),
-    antonymPairs: [
-      { id: 'h1', left: 'सुबह', right: 'शाम' },
-      { id: 'h2', left: 'सच्चा', right: 'झूठा' },
-      { id: 'h3', left: 'प्रकाश', right: 'अंधकार' },
-      { id: 'h4', left: 'वीर', right: 'कायर' },
-    ],
+    wordBuilder: shuffleArray(
+      isPrimary
+        ? [
+            { syllables: ['कि', 'ता', 'ब'], correct: 'किताब', meaning: 'Book' },
+            { syllables: ['ब', 'गी', 'चा'], correct: 'बगीचा', meaning: 'Garden' },
+            { syllables: ['वि', 'द्या', 'ल', 'य'], correct: 'विद्यालय', meaning: 'School' },
+            { syllables: ['स', 'मा', 'चा', 'र'], correct: 'समाचार', meaning: 'News' },
+          ]
+        : [
+            { syllables: ['प', 'र्या', 'व', 'र', 'ण'], correct: 'पर्यावरण', meaning: 'Environment' },
+            { syllables: ['पु', 'स्त', 'का', 'ल', 'य'], correct: 'पुस्तकालय', meaning: 'Library' },
+            { syllables: ['अ', 'नु', 'शा', 'स', 'न'], correct: 'अनुशासन', meaning: 'Discipline' },
+            { syllables: ['वि', 'ज्ञा', 'न', 'क'], correct: 'विज्ञानक', meaning: 'Scientific' },
+          ]
+    ),
+    antonymPairs: isPrimary
+      ? [
+          { id: 'h1', left: 'सुबह', right: 'शाम' },
+          { id: 'h2', left: 'दिन', right: 'रात' },
+          { id: 'h3', left: 'अच्छा', right: 'बुरा' },
+          { id: 'h4', left: 'मित्र', right: 'शत्रु' },
+        ]
+      : [
+          { id: 'h1', left: 'सच्चा', right: 'झूठा' },
+          { id: 'h2', left: 'प्रकाश', right: 'अंधकार' },
+          { id: 'h3', left: 'वीर', right: 'कायर' },
+          { id: 'h4', left: 'उत्थान', right: 'पतन' },
+        ],
   };
 }
 
 // ─── Science Match-Up & Space Explorer ───────────────────────────────────────
 export function getScienceMatchRound(classBand) {
   const items =
-    ['1-2', '3-5'].includes(classBand)
+    classBand === '3-5'
       ? [
           { id: 's1', left: 'Heart', right: 'Pumps blood' },
           { id: 's2', left: 'Roots', right: 'Absorb water' },

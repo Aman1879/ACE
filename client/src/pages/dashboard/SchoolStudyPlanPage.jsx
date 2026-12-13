@@ -20,11 +20,14 @@ import {
   getSchoolStudyPlans,
 } from '../../services/schoolService';
 import { useAuth } from '../../context/AuthContext';
+import { normalizeClassNumber } from '../../data/schoolQuestionBank';
 import ProgressBar from '../../components/common/ProgressBar';
 
 export default function SchoolStudyPlanPage() {
-  const { loadUser } = useAuth();
-  const [classNumber, setClassNumber] = useState(5);
+  const { user, loadUser } = useAuth();
+  const [classNumber, setClassNumber] = useState(() =>
+    normalizeClassNumber(user?.profile?.grade || user?.grade || '3')
+  );
   const [ongoingPlans, setOngoingPlans] = useState([]);
   const [plans, setPlans] = useState([]);
   const [classProblemsMap, setClassProblemsMap] = useState(new Map());

@@ -3,6 +3,7 @@ const Profile = require('../models/Profile');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 const { awardXP, awardTokens } = require('../utils/rewardEngine');
 const { ensureUserAceId } = require('../utils/aceIdGenerator');
+const { validateExplicitSchoolClass } = require('../utils/schoolClass');
 const { resolveUploadedFileUrl } = require('../middleware/upload');
 
 // ─── Profile completion fields + weights ─────────────────────────────────────
@@ -70,6 +71,21 @@ exports.updateMyProfile = async (req, res, next) => {
     const updates = {};
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) updates[field] = req.body[field];
+    }
+
+    const existingProfile = await Profile.findOne({ user: req.user.id }).select('studentType').lean();
+    const effectiveStudentType = String(
+      updates.studentType ?? existingProfile?.studentType ?? ''
+    ).toLowerCase();
+    const isSchool = effectiveStudentType.includes('school');
+
+    if (isSchool && updates.grade !== undefined) {
+      const gradeCheck = validateExplicitSchoolClass(updates.grade);
+      if (!gradeCheck.ok) {
+        return errorResponse(res, gradeCheck.message, 400);
+      }
+      updates.grade = String(gradeCheck.classNumber);
+      updates.degree = `Class ${gradeCheck.classNumber}`;
     }
 
     // Also allow name update on User model

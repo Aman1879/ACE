@@ -13,6 +13,7 @@ const {
 const { awardXP, awardTokens, checkBadgeUnlocks } = require('../utils/rewardEngine');
 const { checkAndSyncStreak, getTodayStr } = require('../utils/streakEngine');
 const { ensureUserAceId } = require('../utils/aceIdGenerator');
+const { validateExplicitSchoolClass } = require('../utils/schoolClass');
 const { createNotification }= require('../utils/notificationService');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 
@@ -203,6 +204,14 @@ exports.register = async (req, res, next) => {
     const username = await generateSlug(name, User);
     const resolvedStudentType = String(studentType || 'college').trim() || 'college';
     const isSchool = resolvedStudentType.toLowerCase().includes('school');
+    let resolvedSchoolClass = null;
+    if (isSchool) {
+      const gradeCheck = validateExplicitSchoolClass(grade);
+      if (!gradeCheck.ok) {
+        return errorResponse(res, gradeCheck.message, 400);
+      }
+      resolvedSchoolClass = gradeCheck.classNumber;
+    }
     const resolvedInstitution = isSchool
       ? String(schoolName || college || '').trim()
       : String(college || schoolName || '').trim();
@@ -226,13 +235,13 @@ exports.register = async (req, res, next) => {
       user: user._id,
       studentType: resolvedStudentType,
       college: resolvedInstitution,
-      grade: isSchool ? String(grade || '') : '',
-      board: isSchool ? String(board || '') : '',
+      grade: isSchool ? String(resolvedSchoolClass) : '',
+      board: isSchool ? String(board || 'CBSE').trim() || 'CBSE' : '',
       academicMarks: String(academicMarks || '').trim(),
       state: String(state || '').trim(),
       city: String(city || '').trim(),
       location: resolvedLocation,
-      degree: isSchool ? `Class ${grade || '6-10'}` : String(degree || ''),
+      degree: isSchool ? `Class ${resolvedSchoolClass}` : String(degree || ''),
       branch: isSchool ? String(board || 'School Track') : String(branch || ''),
       graduationYear: graduationYear ? graduationYear : isSchool ? null : 2026,
     });

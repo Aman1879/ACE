@@ -24,6 +24,7 @@ import {
   toggleSchoolDiscussionVote,
 } from '../../services/schoolService';
 import { useAuth } from '../../context/AuthContext';
+import { normalizeClassNumber } from '../../data/schoolQuestionBank';
 
 const CATEGORIES = [
   'For You',
@@ -46,11 +47,13 @@ function formatRelativeTime(dateInput) {
 }
 
 export default function SchoolDiscussPage() {
-  const { loadUser } = useAuth();
+  const { user, loadUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const linkedProblemIdParam = searchParams.get('problemId') || '';
 
-  const [classNumber, setClassNumber] = useState(5);
+  const [classNumber, setClassNumber] = useState(() =>
+    normalizeClassNumber(user?.profile?.grade || user?.grade || '3')
+  );
   const [posts, setPosts] = useState([]);
   const [trending, setTrending] = useState([]);
   const [classProblems, setClassProblems] = useState([]);

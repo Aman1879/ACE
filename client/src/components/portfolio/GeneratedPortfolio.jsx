@@ -242,7 +242,7 @@ export default function GeneratedPortfolio({
   };
 
   const educationSummary = isSchoolStudent
-    ? `${profile?.grade ? `Class ${String(profile.grade).replace(/class\s*/i, '')}` : 'Class 6-10'} (${
+    ? `${profile?.grade ? `Class ${String(profile.grade).replace(/class\s*/i, '')}` : 'Class 3-10'} (${
         profile?.board || 'CBSE'
       })${profile?.college ? ` · ${profile.college}` : ''}${
         profile?.academicMarks ? ` · ${profile.academicMarks}` : ''

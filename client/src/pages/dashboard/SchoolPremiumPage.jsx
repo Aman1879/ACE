@@ -27,11 +27,14 @@ import {
 } from '../../services/paymentService';
 import { loadRazorpayCheckout } from '../../utils/razorpay';
 import { formatDate } from '../../utils/formatters';
+import { normalizeClassNumber } from '../../data/schoolQuestionBank';
 import { useAuth } from '../../context/AuthContext';
 
 export default function SchoolPremiumPage() {
-  const { loadUser } = useAuth();
-  const [classNumber, setClassNumber] = useState(5);
+  const { user, loadUser } = useAuth();
+  const [classNumber, setClassNumber] = useState(() =>
+    normalizeClassNumber(user?.profile?.grade || user?.grade || '3')
+  );
   const [subscription, setSubscription] = useState({ plan: 'free', isPremium: false });
   const [tokenBalance, setTokenBalance] = useState(0);
   const [plans, setPlans] = useState([]);

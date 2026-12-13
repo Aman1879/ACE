@@ -64,7 +64,7 @@ export default function RegisterPage() {
     schoolName: '',
     state: '',
     city: '',
-    grade: '9',
+    grade: '3',
     board: 'CBSE',
     academicMarks: '',
     degree: 'B.Tech',
@@ -285,8 +285,8 @@ export default function RegisterPage() {
       setStep(1);
       return;
     }
-    if (isSchool && !Array.from({ length: 12 }, (_, i) => String(i + 1)).includes(String(formData.grade))) {
-      setError('Please select your class (1 to 12).');
+    if (isSchool && !SCHOOL_GRADES.includes(String(formData.grade))) {
+      setError('Please select your class (3 to 10).');
       return;
     }
     if (!isSchool && !String(formData.graduationYear || '').trim()) {
@@ -427,7 +427,7 @@ export default function RegisterPage() {
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3FBF3] border border-[#D4F0DA] text-[11px] font-bold text-[#359449]">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#57C76F]" />
-              <span>SCHOOL (6–10) &amp; ALL-INDIA COLLEGE NETWORK</span>
+              <span>SCHOOL (3–10) &amp; ALL-INDIA COLLEGE NETWORK</span>
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1814] tracking-tight leading-[1.13]">
@@ -435,7 +435,7 @@ export default function RegisterPage() {
             </h1>
 
             <p className="text-xs sm:text-sm text-[#645D54] leading-relaxed">
-              Whether you&apos;re a school student (Grades 6–10) recording marks and Olympiads or a university engineer syncing LeetCode and GitHub, ACE builds one verified portfolio.
+              Whether you&apos;re a school student (Grades 3–10) recording marks and Olympiads or a university engineer syncing LeetCode and GitHub, ACE builds one verified portfolio.
             </p>
 
             {/* Dark Espresso Genesis Welcome Kit Showcase */}
@@ -868,17 +868,17 @@ export default function RegisterPage() {
                     transition={{ duration: 0.25, ease: EASE_PREMIUM }}
                     className="space-y-4"
                   >
-                    {/* Conditional Academic Section: School Grade 6-10 vs College Degree/Year */}
+                    {/* Conditional Academic Section: School Grade 3-10 vs College Degree/Year */}
                     {isSchool ? (
                       <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E6DFD3] space-y-3.5">
                         <div className="flex items-center gap-2 text-xs font-bold text-[#1C1814]">
                           <BookOpen className="w-4 h-4 text-[#9F8566]" />
-                          <span>School Details (Grade 6 – 10) &amp; Marks</span>
+                          <span>School Details (Grade 3 – 10) &amp; Marks</span>
                         </div>
 
                         <div>
                           <label className="label">Select Grade / Class *</label>
-                          <div className="grid grid-cols-5 gap-2">
+                          <div className="grid grid-cols-4 gap-2">
                             {SCHOOL_GRADES.map((g) => {
                               const active = String(formData.grade) === g;
                               return (

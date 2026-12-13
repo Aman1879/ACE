@@ -75,7 +75,7 @@ export default function AuthOverlayModal() {
     schoolName: '',
     state: '',
     city: '',
-    grade: '9',
+    grade: '3',
     board: 'CBSE',
     degree: 'B.Tech',
     branch: 'Computer Science and Engineering',
@@ -364,6 +364,10 @@ export default function AuthOverlayModal() {
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (isSchool && !SCHOOL_GRADES.includes(String(regData.grade))) {
+      setError('Please select a class between Class 3 and Class 10.');
+      return;
+    }
     if (regData.password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;

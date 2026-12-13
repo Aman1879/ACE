@@ -22,6 +22,7 @@ import {
   SCHOOL_GRADES,
   GRADUATION_YEARS,
 } from '../../data/indianInstitutions';
+import { normalizeClassNumber } from '../../data/schoolQuestionBank';
 import {
   ArrowLeft,
   ArrowRight,
@@ -99,7 +100,7 @@ export default function ProfilePage() {
     phone: '',
     studentType: 'college',
     college: '',
-    grade: '9',
+    grade: '3',
     board: 'CBSE',
     academicMarks: '',
     state: '',
@@ -141,7 +142,7 @@ export default function ProfilePage() {
           phone: pData?.phone || '',
           studentType: pData?.studentType || uData?.studentType || 'college',
           college: pData?.college || uData?.college || '',
-          grade: pData?.grade || '9',
+          grade: String(normalizeClassNumber(pData?.grade || '3')),
           board: pData?.board || 'CBSE',
           academicMarks: pData?.academicMarks || '',
           state: pData?.state || '',
